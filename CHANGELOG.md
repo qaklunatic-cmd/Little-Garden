@@ -1,0 +1,43 @@
+# Little Garden · Nhật ký thay đổi
+
+## 1.6 · Vườn của bạn
+
+- Tự chọn vị trí xây chuồng và ao. Dùng ✥ để chuyển chuồng, ao vịt, ao cá, thông Noel, đèn, ghế và bồn hoa. Mở rộng bãi cỏ sau nhà và kiểm tra lối đi khi đặt.
+- Vật nuôi bước đi, cúi ăn và bơi. Vịt nhỏ bằng một nửa, có hai mắt. Ao vịt nuôi thêm cá chép với lượt cho ăn và thu riêng.
+- Bỏ nút Sang ngày. Cây đã tưới và đàn đã ăn tự sản xuất theo phút thực, kể cả khi thoát game. Đổi giờ ngắm cảnh không ảnh hưởng tiến độ.
+- Trồng cây mở bảng 7 giống, thêm lúa mì, ngô và đậu nành vào trồng trọt, kho, xay cám và đơn hàng.
+- Bảng Nhân vật cho đổi giữa Nữ, Nam và Unknown. Bản chơi độc lập chứa đủ ba mẫu.
+- Tự chuyển dữ liệu bản 1.5 trên cùng địa chỉ trình duyệt. Bản web chơi ngay không cần đăng nhập, lưu riêng trên từng trình duyệt.
+
+## 1.5 · Mùa thu hoạch
+
+- Giao diện giấy kem và viền gỗ. Hai thẻ đơn hàng Rau quả và Nông trại. Thêm bảng Chăn nuôi với số cám, giá xây, thời gian sản xuất, trạng thái và kho sản phẩm.
+- Ao vịt hoạt động ngay khi bắt đầu. Thêm bốn chuồng gà, heo, bò, cừu và một ao cá sau nhà. Mỗi công trình có vị trí riêng và đã gồm con giống. Camera ẩn nhà và quầy khi chúng chắn khu chuồng.
+- Xay nông sản thành cám, cho vật nuôi ăn, sang ngày, thu sản phẩm, giao giỏ cùng rau quả hoặc bán lẻ. Giỏ nông trại thưởng thêm 14 xu so với giá bán lẻ. Đơn rau vẫn có thể giao riêng.
+- Khi chọn mục tiêu trong vườn, nhân vật đi đến gần rồi mới thực hiện thao tác. Đổi đích bằng cách bấm nơi khác, hủy hành trình bằng phím di chuyển hoặc Esc. Đứng yên 20 giây sẽ chuyển sang điệu nhảy của Little Island.
+- Tắt ánh sáng tự phát của tán thông Noel và bỏ nguồn sáng phủ cả cây. Đèn treo nhấp nháy nhẹ, ngôi sao có ánh sáng riêng.
+- Dữ liệu lưu cũ được bổ sung trạng thái chăn nuôi, không thay đổi mã ô đất. Bản HTML độc lập đã nhúng mã chăn nuôi và toàn bộ tài nguyên.
+
+## 1.4 · Nhà vườn mùa lễ · 20/12/2026
+
+- Đổi nhà kho đỏ thành nhà tường kem, hai mái ngói đất nung, khung gỗ, cửa vòm, ống khói và bồn hoa.
+- Hàng rào khởi đầu bao quanh khu đất vuông 17,2 × 17,2 đơn vị. Giữ 12 ô trồng đầu tiên. Đưa thông Noel vào bãi cỏ bên trái và chuyển ghế nghỉ ra sau nhà.
+- Chuyển luống B xuống phía trước bên trái. Giữ mã ô, cây đang trồng, số cây đã chặt, giá đất, xu và vật phẩm của bản 1.3.
+- Chọn Kho & nâng cấp → Cất vào kho hoặc Đặt lại để thay đổi cây thông, quà và bệ trang trí. Lưu lựa chọn cùng tiến độ.
+- Bầu trời chuyển màu, mây trôi, mặt trời, trăng và sao. Chu kỳ 40 phút thực gồm 30 phút ban ngày và 10 phút ban đêm. Bấm đồng hồ để chọn thời điểm hoặc thời tiết.
+- Nắng, mây, sương, mưa và giông tự luân phiên. Khi trời đổ mưa hoặc giông, cây được tưới. Giông có hiệu ứng chớp sáng. Nút Sang ngày vẫn quyết định thời điểm cây lớn.
+- Ánh đèn từ cửa sổ, đèn đường và đèn Noel tăng dần lúc chạng vạng và tắt khi trời sáng.
+- Thêm Little-Garden-Play.html tự chứa toàn bộ mã và tài nguyên chơi ngoại tuyến. Dùng index.html tại đường dẫn cũ để tiếp tục vườn cũ.
+
+## 1.3 · Vườn chong chóng
+- Điều khiển nhân vật, camera xoay và thu phóng, cây thông Noel cùng hiệu ứng gió trên lá và cỏ.
+
+## 1.2
+- Thay đổi tán cây, thân cành, thảm cỏ, chi tiết nhà và bóng đổ.
+
+## 1.1
+- Thêm mua đất, chặt cây, mở rộng 12–36 ô, đơn sỉ và tưới theo luống.
+
+## 1.0
+- Vườn 12 ô với bốn giống cây, đơn hàng, kho, nâng cấp và lưu cục bộ.
+

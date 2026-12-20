@@ -1,0 +1,96 @@
+'use strict';
+// Each entry defines a type, construction price, ration, production time and output.
+const types=[
+ ['🐥','Ao vịt',0,1,1,'Trứng vịt',10,'🥚'],
+ ['🐔','Chuồng gà',35,1,1,'Trứng gà',13,'🥚'],
+ ['🐷','Chuồng heo',90,2,2,'Nấm truffle',39,'🍄'],
+ ['🐮','Chuồng bò',125,2,1,'Sữa bò',25,'🥛'],
+ ['🐑','Chuồng cừu',110,1,2,'Len cừu',34,'🧶'],
+ ['🐟','Ao cá',75,1,2,'Cá chép',28,'🐟']
+];
+s.pens??=types.map((_,i)=>({built:i===0,due:0,stock:0}));
+s.feed??=2;s.shipments??=0;s.contract??=0;
+const meal=[1,3,4,7,2,3,4];
+s.layout??={};
+const origins=[[6.56,0],...Array.from({length:5},(_,i)=>[(i-2)*3.22,-11.24]),[-6.65,0],[-7.82,-3.3],[5.47,-3.25],[-4.58,3.56],[4.52,3.56],[8.1,-8.8],[-6,-8.55],[-7.55,-8.55],[-4.45,-8.55]];
+const site=i=>s.layout[i]||origins[i],isPlaced=i=>i<6?s.pens[i].built:i!==6||!s.stored;
+const sizeOf=i=>i===0?[2.12,2.29]:i===5?[1.6,1.6]:i<6?[1.45,1.52]:i===6?[1.59,1.59]:i<12?[.29,.29]:i===12?[.83,.33]:[.6,.3];
+const siteDistance=i=>Math.hypot(farmer.position.x-site(i)[0],farmer.position.z-site(i)[1]);
+function blocks(i,x,z){
+ let [a,b]=site(i),[w,h]=sizeOf(i);
+ return Math.abs(x-a)<w+.15&&Math.abs(z-b)<h+.15
+}
+let placement=null;
+const mealStarted=Array(7).fill(-100);
+const sharedFish=['🐟','Cá trong ao vịt',0,1,2,'Cá chép',28,'🐟'];
+s.pens[6]??={built:true,due:0,stock:0};
+const herdTypes=[...types,sharedFish];
+for(const p of s.pens)if(p.due&&p.due<1e10)p.due=Date.now()+Math.max(0,p.due-s.day)*60000;
+const ripePen=i=>s.pens[i].due>0&&s.pens[i].due<=Date.now();
+const statusOf=i=>!s.pens[i].built?'Chưa xây':ripePen(i)?'Sẵn sàng thu':s.pens[i].due?'Còn '+timeLabel(s.pens[i].due-Date.now()):'Cần ăn';
+function mill(i){
+ if(!s.bag[i])return;
+ s.bag[i]--;s.feed+=meal[i];ping(690);ui();ranchMenu('feed')
+}
+function mixed(){
+ let i=s.contract,k=s.shipments%crops.length;
+ return {i,k,pay:types[i][6]+crops[k][5]+14,ok:s.pens[i].stock>0&&s.bag[k]>0}
+}
+function shipMixed(){
+ let {i,k,pay,ok}=mixed();if(!ok)return;
+ s.bag[k]--;s.pens[i].stock--;s.cash+=pay;s.shipments++;
+ for(let n=1;n<=types.length;n++){let j=(i+n)%types.length;if(s.pens[j].built){s.contract=j;break}}
+ ui();ping(940);note('Giao giỏ nông trại • +'+pay+' xu')
+}
+function sellProduct(i){
+ if(!s.pens[i].stock)return;s.pens[i].stock--;s.cash+=types[i][6];ping();ui();ranchMenu('store')
+}
+function ranchMenu(tab='pens'){
+ const tabs=[['pens','Vật nuôi'],['build','Xây dựng'],['feed','Xay cám'],['store','Sản phẩm']];
+ let html='<div class="tabs">'+tabs.map(([key,n])=>'<button class="'+(tab===key?'primary':'')+'" onclick="ranchMenu(\''+key+'\')">'+n+'</button>').join('')+'</div><div class="balance">🌾 '+s.feed+' phần cám &nbsp; · &nbsp; 🪙 '+s.cash+' xu</div>';
+ if(tab==='feed')html+='<p>Dùng 1 nông sản để xay cám. Cà rốt luôn miễn phí khi gieo.</p>'+crops.map((c,i)=>'<div class="row">'+c[1]+' '+c[2]+' × '+s.bag[i]+'<button onclick="mill('+i+')" '+(!s.bag[i]?'disabled':'')+'>Xay · +'+meal[i]+' cám</button></div>').join('');
+ else if(tab==='store')html+=types.map((t,i)=>'<div class="row">'+t[7]+' '+t[5]+' × '+s.pens[i].stock+'<button onclick="sellProduct('+i+')" '+(!s.pens[i].stock?'disabled':'')+'>Bán · '+t[6]+' xu</button></div>').join('')+'<button class="primary" onclick="modal.close();orderTab=1;ui()">Xem giỏ nông trại</button>';
+ else {
+ let build=tab==='build';
+ html+=build?'<p>Chọn chỗ trống trong vườn hoặc bãi cỏ sau nhà. Giá đã gồm con giống. Xu chỉ trừ khi nhân vật đến nơi.</p>':'<p>Cho ăn rồi chờ đồng hồ đếm hết. Khi có sản phẩm, đến thu và xay thêm cám cho lứa kế tiếp.</p>';
+ (build?types:herdTypes).forEach((t,i)=>{
+ let p=s.pens[i];if(!build&&!p.built)return;
+ html+='<div class="row"><span>'+t[0]+' '+t[1]+'<small>'+t[5]+' · '+t[3]+' cám / '+t[4]+' phút</small></span>'+(build?(p.built?'<button onclick="startLayout('+i+')">Di chuyển</button>':'<button onclick="startLayout('+i+')" '+(s.cash<t[2]?'disabled':'')+'>Xây · '+t[2]+' xu</button>'):'<button data-due="'+i+'" onclick="visitPen('+i+')">'+statusOf(i)+' ›</button>')+'</div>'
+ });
+ html+='<button onclick="layoutMenu()">✥ Bố trí vườn & trang trí</button>';
+ if(!build)html+='<button class="primary" onclick="ranchMenu(\'build\')">＋ Xây chuồng hoặc ao</button>'
+ }
+ show('Chăn nuôi',html)
+}
+function visitPen(i){
+ const j=i===6?0:i,t=types[j],[x,z]=site(j);
+ if(!s.pens[j].built)return ranchMenu('build');
+ modal.close();
+ visitSite(j,()=>{
+  farmer.rotation.y=Math.atan2(x-farmer.position.x,z-farmer.position.z);
+  const controls=k=>{
+   let p=s.pens[k],v=herdTypes[k],busy=p.due&&!ripePen(k);
+   let prompt=ripePen(k)?'Thu '+v[5].toLowerCase():busy?statusOf(k):'Cho ăn · '+v[3]+' cám';
+   return '<div class="row"><span>'+v[0]+' '+v[5]+'<small>'+v[4]+' phút · '+v[6]+' xu</small></span><button class="primary" onclick="tend('+k+')" '+(busy?'data-collect="1" data-due="'+k+'" disabled':!p.due&&s.feed<v[3]?'disabled':'')+'>'+prompt+'</button></div>'
+  };
+  show(t[0]+' '+(j?t[1]:'Ao vịt & cá'),'<p>🌾 Còn '+s.feed+' phần cám</p>'+controls(j)+(j?'':controls(6))+'<div class="jump"><button onclick="ranchMenu(\'feed\')">Xay cám</button><button onclick="startLayout('+j+')">Di chuyển</button></div>')
+ },t[1])
+}
+function tend(i){
+ const j=i===6?0:i,p=s.pens[i],t=herdTypes[i],[x,z]=site(j);
+ if(!p.built||siteDistance(j)>3.12)return;
+ if(ripePen(i)){s.pens[i===6?5:i].stock++;p.due=0;perform('pickup',x,z);note('+1 '+t[5]);ping(890)}
+ else if(!p.due&&s.feed>=t[3]){mealStarted[i]=performance.now()/1000;s.feed-=t[3];p.due=Date.now()+60000*t[4];perform('feed',x,z);note(t[5]+' sau '+t[4]+' phút');ping(630)}
+ else return;
+ modal.close();ui()
+}
+let orderTab=0;
+function drawOrders(){
+ const {i,k,ok,pay}=mixed();
+ const line=(name,n,need)=>'<div class="row"><span>'+name+'</span><b class="'+(n>=need?'done':'')+'">'+n+'/'+need+'</b></div>';
+ $('order').innerHTML='<div class="tabs"><button class="'+(!orderTab?'primary':'')+'" onclick="orderTab=0;ui()">Rau quả</button><button class="'+(orderTab?'primary':'')+'" onclick="orderTab=1;ui()">Nông trại'+(ok?' •':'')+'</button></div>'+
+ (orderTab?'<label>GIỎ NÔNG TRẠI #'+(s.shipments+1)+'</label>'+line(crops[k][1]+' '+crops[k][2],s.bag[k],1)+line(types[i][7]+' '+types[i][5],s.pens[i].stock,1)+'<button onclick="market(shipMixed)" '+(ok?'':'disabled')+'>Giao · +'+pay+' xu</button>':'<label>ĐƠN RAU #'+(s.orders+1)+'</label>'+needs().map((n,j)=>n?line(crops[j][1]+' '+crops[j][2],s.bag[j],n):'').join('')+'<button onclick="market(deliver)" '+(ready()?'':'disabled')+'>Giao · +'+reward()+' xu</button>');
+ $('herd').textContent='Chăn nuôi'+(herdTypes.some((_,j)=>ripePen(j))?' •':'');
+ $('feedCount').textContent=s.feed+' cám'
+}
+ui()
