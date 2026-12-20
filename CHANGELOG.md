@@ -1,5 +1,13 @@
 # Little Garden · Nhật ký thay đổi
 
+## 1.7 · Hẹn nhau trong vườn
+
+- Tùy chọn lưu Firebase, chuyển vườn bằng mã riêng, sao lưu trước khi đổi vườn và kiểm tra phiên bản khi đồng bộ. Vẫn chơi ngoại tuyến được.
+- Mời bằng liên kết hoặc mã ghé thăm. Khách đi dạo, thấy nhân vật khác, vẫy tay và về vườn riêng. Chủ có thể đóng vườn.
+- Thêm Deploy-Little-Garden.bat để xuất HTML và triển khai riêng Little Garden trên Windows.
+- Dựng 42 mẫu 3D cho 7 cây qua 6 giai đoạn. Cà chua có giàn gỗ, quả chín đỏ. Dâu có hạt và đài lá, cà rốt mọc thành cụm ba củ cam. Lá có gân, độ cong và đung đưa theo gió.
+- Dùng biểu tượng bình tưới và giỏ nông sản vẽ riêng thay giọt nước và dấu kiểm.
+
 ## 1.6 · Vườn của bạn
 
 - Tự chọn vị trí xây chuồng và ao. Dùng ✥ để chuyển chuồng, ao vịt, ao cá, thông Noel, đèn, ghế và bồn hoa. Mở rộng bãi cỏ sau nhà và kiểm tra lối đi khi đặt.

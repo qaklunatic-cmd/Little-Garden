@@ -513,23 +513,10 @@ zones.forEach(([name,cost,x,z,trees],k)=>trees.forEach(([dx,dz],j)=>{
 const outline=new T.LineLoop(new T.BufferGeometry().setFromPoints([[-1.65,-2.4],[1.65,-2.4],[1.65,2.4],[-1.65,2.4]].map(([x,z])=>new T.Vector3(x,.11,z))),new T.LineBasicMaterial({color:0xffed8f}));scene.add(outline);
 
 
-const cache={};
-function plant(key){
- if(!cache[key]){
- let [vert,idx,img]=FARM_MESHES[key], v=new Uint16Array(b64buf(vert)),pos=[],uv=[];
- for(let j=0;j<v.length;j+=5){
- pos.push((v[j]-32768)/20000,v[j+1]/20000,(v[j+2]-32768)/20000);uv.push(v[j+3]/65535,v[j+4]/65535)
- }
- let geo=new T.BufferGeometry();
- geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(new T.BufferAttribute(new Uint16Array(b64buf(idx)),1));geo.computeVertexNormals();geo.center();geo.computeBoundingBox();
- let size=geo.boundingBox.getSize(new T.Vector3());geo.translate(0,size.y/2,0);
- let map=new T.TextureLoader().load('data:image/jpeg;base64,'+img);map.encoding=T.sRGBEncoding;
- let m=new T.Mesh(geo,new T.MeshLambertMaterial({map,side:T.DoubleSide}));
- m.castShadow=m.receiveShadow=true;m.scale.setScalar(Math.min(1.38/Math.max(size.x,size.z),1.48/size.y,1.55));
- cache[key]=m
- }
- return cache[key].clone()
-}
+const cropBadges=[
+ '<svg viewBox="0 0 40 40"><g stroke="#314f4b" stroke-width="1.8" stroke-linejoin="round"><path fill="none" stroke-width="4.8" d="M25 14C39 7 39 30 25 27"/><path fill="#7fe3d4" d="M16 21 6 12 4 16 15 29"/><path fill="#48bcb6" d="M12 14h18l-1 16q-8 4-16 0Z"/><path fill="#a4eee0" d="M11 13q9-4 20 0l-1 3H12Z"/><path fill="#ffce63" d="m3 17 4-7 3 2-4 7Z"/></g><path fill="#fff4c6" d="M21 18q-9 10 0 10 9 0 0-10"/><path fill="#6de2ff" stroke="#267e99" d="M6 21Q0 29 6 29T6 21"/></svg>',
+ '<svg viewBox="0 0 40 40"><g stroke="#763e22" stroke-width="1.7" stroke-linejoin="round"><path fill="none" stroke-width="3.6" d="M10 25C5 0 35 0 30 25"/><path fill="#90c63a" d="M16 19Q2 20 5 9q9-1 11 10M24 20q0-12 11-12-1 12-11 12"/><circle fill="#ff6237" cx="17" cy="17" r="6"/><circle fill="#ffc33f" cx="26" cy="17" r="5"/><path fill="#eba04a" d="M6 20h28l-4 12q-10 4-20 0Z"/><path fill="#ffda7a" d="M5 18h30v5H5Z"/><path fill="none" d="m13 24 2 7m5-7v8m7-8-2 7"/></g><path fill="#fffceb" d="m33 1 1.5 5L39 8l-4.5 1L33 14l-2-5-4-1 4-2Z"/></svg>'
+];
 const dirt=document.createElement('canvas');dirt.width=dirt.height=256;
 const brush=dirt.getContext('2d');
 brush.fillStyle='#ffeccc';brush.fillRect(0,0,256,256);
@@ -700,6 +687,7 @@ function goPlot(i,whole=false){
 }
 function cancelTrip(){pending=null;if(!cutting)route=[]}
 function scenePick(e){
+ if(visiting)return ()=>walkToGuestPoint(e);
  let index=pick(e),hit=ray.intersectObjects(sites.filter((_,k)=>k<5?s.pens[k+1].built:k===5||cottageGroup.visible),false)[0];
  let obj=hit?.object.userData;
  let best=hit?.distance??Infinity;
@@ -742,14 +730,14 @@ function refresh(){syncMap();
  rain.visible=wetNow();
  soil.forEach((m,i)=>{
  if(plants[i])scene.remove(plants[i]);plants[i]=null;
- let p=s.plots[i],tag=tags[i];
+ let p=s.plots[i],tag=tags[i];m.visible=i<s.plots.length;
  m.material.color.set(p?.wet?0x341609:0x753418);
- tag.hidden=!p||(!ripe(p)&&p.wet);tag.textContent=ripe(p)?'✓':'💧';
+ tag.hidden=!p||(!ripe(p)&&p.wet);tag.innerHTML=tag.hidden?'':cropBadges[+ripe(p)];tag.setAttribute('aria-label',ripe(p)?'Thu hoạch':'Tưới nước');
  if(!p)return;
  let stage=stageOf(p);
- let a=plant(crops[p.k][0]+stage);
+ let a=makeGardenPlant(crops[p.k][0],stage);
  if(stage===1)a.scale.multiplyScalar(.68);
- a.position.copy(m.position);a.position.y=.27;a.rotation.y=i*2.4;scene.add(a);plants[i]=a
+ a.position.copy(m.position);a.position.y=.27;a.rotation.y=Math.sin(i*2.4)*.32;scene.add(a);plants[i]=a
  });resize()
 }
 const clamp=T.MathUtils.clamp;
@@ -777,7 +765,7 @@ function updateCamera(dt){
  if(pending)$('trip').textContent='Đang đến · '+pending.name;
  $('markers').style.setProperty('--badge',Math.max(.47,Math.min(1,innerHeight/d/62)));
  tags.forEach((tag,i)=>{
- if(!tag.hidden){let v=soil[i].position;project(tag,v.x+.47,.46,v.z+.47)}
+ if(!tag.hidden){let v=soil[i].position;project(tag,v.x+.51,.43,v.z+.52)}
  });
  const goal=zones[s.plots.length/6-2];
  for(let i=1;i<6;i++){
@@ -882,6 +870,7 @@ function jump(){
  if(!modal.open&&!cutting&&!vy){followPlayer();vy=5.95;airborne=.001}
 }
 function interact(){
+ if(visiting)return wave();
  let v=farmer.position;
  for(const t of timber)if(!t.btn.hidden&&v.distanceTo(t.g.position)<2.2)return cut(t);
  if(festive.visible&&siteDistance(6)<2.21)return visitTree();
@@ -925,13 +914,13 @@ canvas.onpointerdown=e=>{
  if(touches.size>1){clearTimeout(hold);drag=null;pinch=gap();return}
  const i=pick(e);
  drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:view.yawT,pitch:view.pitchT,i,used:e.button!==0};
- if(i>=0&&!drag.used)hold=setTimeout(()=>{if(drag&&!drag.moved&&!cutting&&s.gear[0]&&s.plots.length>=24){drag.used=true;goPlot(i,true)}},500)
+ if(!visiting&&i>=0&&!drag.used)hold=setTimeout(()=>{if(drag&&!drag.moved&&!cutting&&s.gear[0]&&s.plots.length>=24){drag.used=true;goPlot(i,true)}},500)
 };
 function gap(){let [a,b]=touches.values();return Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]))}
 canvas.onpointermove=e=>{
  if(touches.has(e.pointerId))touches.set(e.pointerId,[e.clientX,e.clientY]);
  if(touches.size>1){let dist=gap();zoomBy(dist/pinch);pinch=dist;return}
- if(!drag)return highlight(pick(e));
+ if(!drag)return visiting?undefined:highlight(pick(e));
  if(drag.id!==e.pointerId)return;
  let dx=e.clientX-drag.x,dy=e.clientY-drag.y;
  if(Math.hypot(dx,dy)<6&&!drag.moved)return;
@@ -963,10 +952,10 @@ async function loadAvatar(id,initial=false){
    c=CHARS[id]=id==='u'?buildUnknown(g):buildChar(g)
   }
   if(request!==avatarRequest)return;
-  if(CH)farmer.remove(CH.root);CH=c;farmer.add(c.root);s.avatar=id;idleTime=0;ui()
+  if(CH)farmer.remove(CH.root);CH=c;farmer.add(c.root);if(!visiting)s.avatar=id;idleTime=0;ui()
  }catch(err){console.error(err);note('Không tải được nhân vật');if(!CH&&id!=='f')loadAvatar('f',true)}
 }
-loadAvatar(s.avatar,true);
+loadAvatar(visiting?localAvatar():s.avatar,true);
 setInterval(updateGrowth,1000);
 
 function cut(t){
@@ -1065,7 +1054,7 @@ const shades=[0x101b48,0x389bea,0xfe9370,0x323e70,0xffefd2,0xff9964,0x64849b,0xb
 let weatherCover=.15,mist=0,skyStamp=-1;
 const skyMix=(a,b,t)=>a+(b-a)*t;
 function skyTick(dt,now){
- if(Date.now()>=s.nextWeather){setClimate(pickClimate());refresh();ui();note(wetNow()?'Mưa đang tưới vườn':climate[s.weather])}
+ if(!visiting&&Date.now()>=s.nextWeather){setClimate(pickClimate());refresh();ui();note(wetNow()?'Mưa đang tưới vườn':climate[s.weather])}
  const h=hour(),phase=(h-6)*Math.PI/12;
  const f=T.MathUtils.smoothstep(Math.sin(phase),-.27,.27),tw=4*f*(1-f),dark=1-f;
  const w=s.weather,storm=w==='storm';
@@ -1096,7 +1085,7 @@ function skyTick(dt,now){
 let prev=performance.now();
 function tick(now){
  let idleDelta=Math.max(0,(now-prev)/1000),dt=Math.min(idleDelta,.12);prev=now;
- drift(now);animateStock(now*.001);
+ remoteTick(dt);drift(now);animateStock(now*.001);
  const moving=movePlayer(dt,now);if(moving||route.length||action||cutting||pending||modal.open||now<until)idleTime=0;
  if(!moving){if(modal.open&&!cutting&&!action){if(CH&&now>until)playBase(CH,'idle')}
  else if(route.length){

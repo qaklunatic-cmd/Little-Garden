@@ -1,10 +1,31 @@
-# Little Garden 1.6 · Vườn của bạn
+# Little Garden 1.7 · Hẹn nhau trong vườn
 
 [Chơi ngay](https://little-garden-fc90e.web.app/) trên trình duyệt hỗ trợ WebGL. Không cần đăng nhập. Mỗi địa chỉ và hồ sơ trình duyệt giữ vườn riêng. Bản web không tự chuyển tiến độ từ tệp trên máy. Nếu đã chơi 1.5, mở đúng đường dẫn cũ và đóng tab cũ trước khi cập nhật.
 
+## Lưu và chuyển máy
+
+Chơi trên máy không cần tài khoản. Chọn **☁ Bạn bè → Đồng bộ → Bật lưu Firebase** nếu muốn tự lưu qua mạng. Chép mã riêng 48 ký tự và giữ trong trình quản lý mật khẩu. Mã này cấp quyền sửa tiến độ. Nếu mất cả mã lẫn dữ liệu trình duyệt, game không có email để khôi phục.
+
+Trên thiết bị khác, mở [Little Garden](https://little-garden-fc90e.web.app/), chọn **☁ Bạn bè → Đồng bộ**, dán mã vào ô mở vườn và bấm **Kiểm tra → Mở vườn**. Bản cũ được giữ lại trên máy trong một ô sao lưu. Có thể khôi phục ô này và bật đồng bộ mới. Trước khi đổi máy, đợi trạng thái Đã đồng bộ. Khi ngoại tuyến, tiếp tục chơi trên cùng thiết bị rồi mở game khi có mạng để gửi thay đổi. Nếu hai máy sửa đồng thời, chọn bản muốn giữ. Tránh mở nhiều tab chơi cùng một vườn.
+
+## Mời bạn bè
+
+Chọn **☁ Bạn bè**, nhập tên, bấm **Mở vườn & tạo link**. Chỉ gửi link mời hoặc mã 12 ký tự. Khách mở link hoặc nhập mã tại **Ghé vườn bạn**. Nhấn E hoặc nút bàn tay để chào. Dùng WASD, cần cảm ứng hoặc chạm đất để đi dạo. **Về vườn** quay lại vườn riêng.
+
+Khách xem các luống, cây, chuồng và trang trí theo thời gian thực khi chủ đang chơi. Khách không thể tiêu xu, thu hoạch hoặc xây dựng. Mỗi máy có thể mở một link mời riêng. Link còn hiển thị cảnh vườn đã chia sẻ khi chủ rời game. Dùng **Đóng vườn** trên máy đã tạo link để thu hồi trước khi xóa dữ liệu trình duyệt. Tên và vị trí nhân vật trong vườn được chia sẻ cho người có link. Game hiển thị tối đa 5 nhân vật khác.
+
+## Tự cập nhật trang web trên Windows
+
+1. Sửa mã nguồn hoặc tài nguyên trong thư mục dự án. Tệp Little-Garden-Play.html được tạo tự động, mọi thay đổi trực tiếp trong tệp này sẽ bị thay khi xuất lại.
+2. Bấm đúp **Deploy-Little-Garden.bat**. Cần Node.js và Firebase CLI trên máy triển khai. Nếu dùng máy khác, cài Node.js LTS, chạy `npm install -g firebase-tools` rồi `firebase login` bằng tài khoản quản lý dự án.
+3. Chờ thông báo Published và bấm Ctrl + F5 trên trang game. File này kiểm tra cú pháp, tạo bản HTML độc lập rồi chỉ phát hành tài nguyên game lên site little-garden-fc90e. Không đẩy GitHub và không ghi quy tắc cơ sở dữ liệu.
+4. Muốn chỉ kiểm tra và tạo HTML mà không đăng web, chạy `node deploy.cjs --check`. Nếu thêm tài nguyên được tải động, bổ sung tên vào danh sách files trong deploy.cjs.
+
+Firebase dùng xác thực ẩn danh khi người chơi bật tính năng mạng. Thư mục firebase chứa riêng phần quy tắc garden17 đang áp dụng. Đây chỉ là một nhánh của cơ sở dữ liệu dùng chung. Không dùng tệp này thay cho toàn bộ quy tắc dự án.
+
 ## Chơi trong vài phút đầu
 
-1. Thu hai củ cà rốt chín. Bấm giọt nước để tưới, hoặc bấm Trồng cây rồi gieo vào ô đất trống. Cà rốt miễn phí.
+1. Thu hai củ cà rốt chín. Bấm bình tưới để tưới, hoặc bấm Trồng cây rồi gieo vào ô đất trống. Cà rốt miễn phí.
 2. Tưới một lần để bắt đầu. Mưa cũng tưới cây. Sau 1 phút có thể thu cà rốt, sau 2 phút thu lúa mì, 4 phút thu ngô, 5 phút thu cà chua, 6 phút thu đậu nành, 8 phút thu dâu và 15 phút thu bí. Phân hữu cơ giảm 25% thời gian.
 3. Bấm ao vịt. Dùng hai phần cám ban đầu cho vịt và cá ăn riêng. Thu trứng sau 1 phút và cá sau 2 phút. Xay rau quả thành cám trong Chăn nuôi.
 4. Giao giỏ đầu ở thẻ Nông trại với một trứng vịt và một cà rốt để nhận 28 xu. Có thể bán hàng dư hoặc mua chuồng gà.

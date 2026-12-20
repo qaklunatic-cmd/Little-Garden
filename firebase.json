@@ -9,7 +9,12 @@
       "*.md",
       "*.cjs",
       "*.log",
-      "Little-Garden-*.html"
+      "Little-Garden-*.html",
+      "*.bat",
+      "*.ps1",
+      "firebase/**",
+      "*.zip",
+      "**/*.bak"
     ],
     "headers": [
       {

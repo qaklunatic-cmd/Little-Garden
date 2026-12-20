@@ -1,18 +1,18 @@
 <!doctype html>
 <html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>Little Garden 1.6 • Vườn của bạn</title>
+<title>Little Garden 1.7 • Hẹn nhau trong vườn</title>
 <link rel="stylesheet" href="style.css">
 <body>
 <canvas id="garden"></canvas><div id="markers"></div>
 <header><div class="card brand"><strong>Little Garden</strong><button id="date" title="Đổi giờ và thời tiết" onclick="skyMenu()"></button></div>
-<div class="tools"><b id="money" class="card"></b><button id="ranchBtn" onclick="ranchMenu()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M2 10 6 4 12 2 18 4 22 10M4 9v12h16V9M8 21v-9h8v9M8 12l8 9m0-9-8 9M10 7h4"/></svg><span id="herd">Chăn nuôi</span><small id="feedCount"></small></button><button class="primary" id="land" onclick="landMenu()"></button><button onclick="panel('shop')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 10h20l-3 10H5zM7 10l4-7m6 7-4-7M9 13v4m6-4v4"/></svg>Kho đồ</button><button id="sound" onclick="mute()" aria-label="Âm thanh">♫</button><button onclick="panel('help')">?</button></div></header>
-<aside id="order" class="card"></aside>
+<div class="tools"><b id="money" class="card"></b><button id="ranchBtn" onclick="ranchMenu()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M2 10 6 4 12 2 18 4 22 10M4 9v12h16V9M8 21v-9h8v9M8 12l8 9m0-9-8 9M10 7h4"/></svg><span id="herd">Chăn nuôi</span><small id="feedCount"></small></button><button class="primary" id="land" onclick="landMenu()"></button><button onclick="panel('shop')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 10h20l-3 10H5zM7 10l4-7m6 7-4-7M9 13v4m6-4v4"/></svg>Kho đồ</button><button id="onlineBtn" onclick="onlineMenu()" title="Đồng bộ & bạn bè">☁ Bạn bè</button><button id="sound" onclick="mute()" aria-label="Âm thanh">♫</button><button onclick="panel('help')">?</button></div></header>
+<div id="guestBar" class="card"><strong id="gardenName">Đang ghé vườn…</strong><button onclick="wave()">👋</button><button class="primary" onclick="goHome()">Về vườn</button></div><div id="company" hidden></div><aside id="order" class="card"></aside>
 <div id="pad"><b></b></div><button id="hop" onclick="jump()">↑</button><nav><button title="Bố trí vườn" aria-label="Bố trí vườn" onclick="layoutMenu()">✥</button><button title="Theo nhân vật (C)" onclick="followPlayer()">◎</button><button onclick="zoomBy(1.25)">＋</button><button title="Toàn vườn" onclick="overview()">⌂</button><button onclick="zoomBy(.8)">−</button></nav><div id="trip" hidden></div><footer><div id="hint"></div><div class="bar card"><span id="growing" hidden title="Lần thu hoạch gần nhất"></span><div id="seeds"></div><button class="primary" onclick="avatarMenu()" id="next">Nhân vật</button></div></footer>
 <div id="toast" role="status"></div><dialog id="modal" class="card"></dialog>
-<script src="vendor/three.min.js"></script><script src="vendor/GLTFLoader.js"></script><script src="crop_data.js"></script><script src="actor.js"></script><script src="game.js"></script><script src="models/noel.js"></script><script src="ranch.js"></script><script src="unknown-rig.js"></script><script src="world.js"></script>
+<script src="vendor/three.min.js"></script><script src="vendor/GLTFLoader.js"></script><script src="botany.js"></script><script src="actor.js"></script><script src="vendor/firebase-app-compat.js"></script><script src="vendor/firebase-auth-compat.js"></script><script src="vendor/firebase-database-compat.js"></script><script src="online.js"></script><script src="game.js"></script><script src="models/noel.js"></script><script src="ranch.js"></script><script src="unknown-rig.js"></script><script src="world.js"></script>
 <script src="layout.js"></script>
 <section id="designer" class="card" hidden><div><strong id="itemName"></strong><small id="locationHint"></small></div><button onclick="stopLayout()">Hủy</button><button class="primary" id="placeBtn" onclick="confirmLayout()">Đặt ở đây</button></section>
-</body></html>
+<script>connectGarden()</script></body></html>
 
 
 
