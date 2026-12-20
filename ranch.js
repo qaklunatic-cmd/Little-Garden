@@ -6,14 +6,14 @@ const types=[
  ['🐷','Chuồng heo',90,2,2,'Nấm truffle',39,'🍄'],
  ['🐮','Chuồng bò',125,2,1,'Sữa bò',25,'🥛'],
  ['🐑','Chuồng cừu',110,1,2,'Len cừu',34,'🧶'],
- ['🐟','Ao cá',75,1,2,'Cá chép',28,'🐟']
+ ['','',0,0,0,'',0,'']
 ];
 s.pens??=types.map((_,i)=>({built:i===0,due:0,stock:0}));
 s.feed??=2;s.shipments??=0;s.contract??=0;
 const meal=[1,3,4,7,2,3,4];
 s.layout??={};
 const origins=[[6.56,0],...Array.from({length:5},(_,i)=>[(i-2)*3.22,-11.24]),[-6.65,0],[-7.82,-3.3],[5.47,-3.25],[-4.58,3.56],[4.52,3.56],[8.1,-8.8],[-6,-8.55],[-7.55,-8.55],[-4.45,-8.55]];
-const site=i=>s.layout[i]||origins[i],isPlaced=i=>i<6?s.pens[i].built:i!==6||!s.stored;
+const site=i=>s.layout[i]||origins[i],isPlaced=i=>i===5?false:i<6?s.pens[i].built:i!==6||!s.stored;
 const sizeOf=i=>i===0?[2.12,2.29]:i===5?[1.6,1.6]:i<6?[1.45,1.52]:i===6?[1.59,1.59]:i<12?[.29,.29]:i===12?[.83,.33]:[.6,.3];
 const siteDistance=i=>Math.hypot(farmer.position.x-site(i)[0],farmer.position.z-site(i)[1]);
 function blocks(i,x,z){
@@ -22,9 +22,15 @@ function blocks(i,x,z){
 }
 let placement=null;
 const mealStarted=Array(7).fill(-100);
-const sharedFish=['🐟','Cá trong ao vịt',0,1,2,'Cá chép',28,'🐟'];
 s.pens[6]??={built:true,due:0,stock:0};
-const herdTypes=[...types,sharedFish];
+const herdTypes=types.slice(0,5);
+// Keep the old indices so previously saved furniture layouts never shift.
+if(s.pens[5].built||s.pens[5].stock||s.pens[5].due||s.pens[6].due){
+ s.cash+=(s.pens[5].built?75:0)+28*s.pens[5].stock;
+ for(let i of [5,6]){if(s.pens[i].due){if(s.pens[i].due<=Date.now())s.cash+=28;else s.feed++}}
+}
+for(let i of [5,6])s.pens[i]={built:false,due:0,stock:0};
+if(s.contract===5)s.contract=0;
 for(const p of s.pens)if(p.due&&p.due<1e10)p.due=Date.now()+Math.max(0,p.due-s.day)*60000;
 const ripePen=i=>s.pens[i].due>0&&s.pens[i].due<=Date.now();
 const statusOf=i=>!s.pens[i].built?'Chưa xây':ripePen(i)?'Sẵn sàng thu':s.pens[i].due?'Còn '+timeLabel(s.pens[i].due-Date.now()):'Cần ăn';
@@ -49,11 +55,11 @@ function ranchMenu(tab='pens'){
  const tabs=[['pens','Vật nuôi'],['build','Xây dựng'],['feed','Xay cám'],['store','Sản phẩm']];
  let html='<div class="tabs">'+tabs.map(([key,n])=>'<button class="'+(tab===key?'primary':'')+'" onclick="ranchMenu(\''+key+'\')">'+n+'</button>').join('')+'</div><div class="balance">🌾 '+s.feed+' phần cám &nbsp; · &nbsp; 🪙 '+s.cash+' xu</div>';
  if(tab==='feed')html+='<p>Dùng 1 nông sản để xay cám. Cà rốt luôn miễn phí khi gieo.</p>'+crops.map((c,i)=>'<div class="row">'+c[1]+' '+c[2]+' × '+s.bag[i]+'<button onclick="mill('+i+')" '+(!s.bag[i]?'disabled':'')+'>Xay · +'+meal[i]+' cám</button></div>').join('');
- else if(tab==='store')html+=types.map((t,i)=>'<div class="row">'+t[7]+' '+t[5]+' × '+s.pens[i].stock+'<button onclick="sellProduct('+i+')" '+(!s.pens[i].stock?'disabled':'')+'>Bán · '+t[6]+' xu</button></div>').join('')+'<button class="primary" onclick="modal.close();orderTab=1;ui()">Xem giỏ nông trại</button>';
+ else if(tab==='store')html+=herdTypes.map((t,i)=>'<div class="row">'+t[7]+' '+t[5]+' × '+s.pens[i].stock+'<button onclick="sellProduct('+i+')" '+(!s.pens[i].stock?'disabled':'')+'>Bán · '+t[6]+' xu</button></div>').join('')+'<button class="primary" onclick="modal.close();orderTab=1;ui()">Xem giỏ nông trại</button>';
  else {
  let build=tab==='build';
  html+=build?'<p>Chọn chỗ trống trong vườn hoặc bãi cỏ sau nhà. Giá đã gồm con giống. Xu chỉ trừ khi nhân vật đến nơi.</p>':'<p>Cho ăn rồi chờ đồng hồ đếm hết. Khi có sản phẩm, đến thu và xay thêm cám cho lứa kế tiếp.</p>';
- (build?types:herdTypes).forEach((t,i)=>{
+ herdTypes.forEach((t,i)=>{
  let p=s.pens[i];if(!build&&!p.built)return;
  html+='<div class="row"><span>'+t[0]+' '+t[1]+'<small>'+t[5]+' · '+t[3]+' cám / '+t[4]+' phút</small></span>'+(build?(p.built?'<button onclick="startLayout('+i+')">Di chuyển</button>':'<button onclick="startLayout('+i+')" '+(s.cash<t[2]?'disabled':'')+'>Xây · '+t[2]+' xu</button>'):'<button data-due="'+i+'" onclick="visitPen('+i+')">'+statusOf(i)+' ›</button>')+'</div>'
  });
@@ -63,7 +69,8 @@ function ranchMenu(tab='pens'){
  show('Chăn nuôi',html)
 }
 function visitPen(i){
- const j=i===6?0:i,t=types[j],[x,z]=site(j);
+ if(i>=5)return;
+ const j=i,t=types[j],[x,z]=site(j);
  if(!s.pens[j].built)return ranchMenu('build');
  modal.close();
  visitSite(j,()=>{
@@ -73,13 +80,14 @@ function visitPen(i){
    let prompt=ripePen(k)?'Thu '+v[5].toLowerCase():busy?statusOf(k):'Cho ăn · '+v[3]+' cám';
    return '<div class="row"><span>'+v[0]+' '+v[5]+'<small>'+v[4]+' phút · '+v[6]+' xu</small></span><button class="primary" onclick="tend('+k+')" '+(busy?'data-collect="1" data-due="'+k+'" disabled':!p.due&&s.feed<v[3]?'disabled':'')+'>'+prompt+'</button></div>'
   };
-  show(t[0]+' '+(j?t[1]:'Ao vịt & cá'),'<p>🌾 Còn '+s.feed+' phần cám</p>'+controls(j)+(j?'':controls(6))+'<div class="jump"><button onclick="ranchMenu(\'feed\')">Xay cám</button><button onclick="startLayout('+j+')">Di chuyển</button></div>')
+  show(t[0]+' '+(j?t[1]:'Ao vịt'),'<p>🌾 Còn '+s.feed+' phần cám</p>'+controls(j)+'<div class="jump"><button onclick="ranchMenu(\'feed\')">Xay cám</button><button onclick="startLayout('+j+')">Di chuyển</button></div>')
  },t[1])
 }
 function tend(i){
- const j=i===6?0:i,p=s.pens[i],t=herdTypes[i],[x,z]=site(j);
+ if(i>=5)return;
+ const j=i,p=s.pens[i],t=herdTypes[i],[x,z]=site(j);
  if(!p.built||siteDistance(j)>3.12)return;
- if(ripePen(i)){s.pens[i===6?5:i].stock++;p.due=0;perform('pickup',x,z);note('+1 '+t[5]);ping(890)}
+ if(ripePen(i)){s.pens[i].stock++;p.due=0;perform('pickup',x,z);note('+1 '+t[5]);ping(890)}
  else if(!p.due&&s.feed>=t[3]){mealStarted[i]=performance.now()/1000;s.feed-=t[3];p.due=Date.now()+60000*t[4];perform('feed',x,z);note(t[5]+' sau '+t[4]+' phút');ping(630)}
  else return;
  modal.close();ui()

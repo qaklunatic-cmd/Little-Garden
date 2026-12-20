@@ -1,4 +1,4 @@
-# Little Garden 1.7 · Hẹn nhau trong vườn
+# Little Garden 1.8 · Chung tay chăm vườn
 
 [Chơi ngay](https://little-garden-fc90e.web.app/) trên trình duyệt hỗ trợ WebGL. Không cần đăng nhập. Mỗi địa chỉ và hồ sơ trình duyệt giữ vườn riêng. Bản web không tự chuyển tiến độ từ tệp trên máy. Nếu đã chơi 1.5, mở đúng đường dẫn cũ và đóng tab cũ trước khi cập nhật.
 
@@ -12,7 +12,7 @@ Trên thiết bị khác, mở [Little Garden](https://little-garden-fc90e.web.a
 
 Chọn **☁ Bạn bè**, nhập tên, bấm **Mở vườn & tạo link**. Chỉ gửi link mời hoặc mã 12 ký tự. Khách mở link hoặc nhập mã tại **Ghé vườn bạn**. Nhấn E hoặc nút bàn tay để chào. Dùng WASD, cần cảm ứng hoặc chạm đất để đi dạo. **Về vườn** quay lại vườn riêng.
 
-Khách xem các luống, cây, chuồng và trang trí theo thời gian thực khi chủ đang chơi. Khách không thể tiêu xu, thu hoạch hoặc xây dựng. Mỗi máy có thể mở một link mời riêng. Link còn hiển thị cảnh vườn đã chia sẻ khi chủ rời game. Dùng **Đóng vườn** trên máy đã tạo link để thu hồi trước khi xóa dữ liệu trình duyệt. Tên và vị trí nhân vật trong vườn được chia sẻ cho người có link. Game hiển thị tối đa 5 nhân vật khác.
+Khách xem các luống, cây, chuồng và trang trí theo thời gian thực khi chủ đang chơi. Khi chủ online, bấm cây khô để tưới hoặc bấm chuồng hay ao vịt để cho ăn bằng cám của chủ. Khách không thể tiêu xu, thu hoạch hoặc xây dựng. Mỗi máy có thể mở một link mời riêng. Link còn hiển thị cảnh vườn đã chia sẻ khi chủ rời game. Dùng **Đóng vườn** trên máy đã tạo link để thu hồi trước khi xóa dữ liệu trình duyệt. Tên và vị trí nhân vật trong vườn được chia sẻ cho người có link. Game hiển thị tối đa 5 nhân vật khác.
 
 ## Tự cập nhật trang web trên Windows
 
@@ -27,7 +27,7 @@ Firebase dùng xác thực ẩn danh khi người chơi bật tính năng mạng
 
 1. Thu hai củ cà rốt chín. Bấm bình tưới để tưới, hoặc bấm Trồng cây rồi gieo vào ô đất trống. Cà rốt miễn phí.
 2. Tưới một lần để bắt đầu. Mưa cũng tưới cây. Sau 1 phút có thể thu cà rốt, sau 2 phút thu lúa mì, 4 phút thu ngô, 5 phút thu cà chua, 6 phút thu đậu nành, 8 phút thu dâu và 15 phút thu bí. Phân hữu cơ giảm 25% thời gian.
-3. Bấm ao vịt. Dùng hai phần cám ban đầu cho vịt và cá ăn riêng. Thu trứng sau 1 phút và cá sau 2 phút. Xay rau quả thành cám trong Chăn nuôi.
+3. Bấm ao vịt. Cho vịt ăn một phần cám. Thu trứng sau 1 phút. Xay rau quả thành cám trong Chăn nuôi.
 4. Giao giỏ đầu ở thẻ Nông trại với một trứng vịt và một cà rốt để nhận 28 xu. Có thể bán hàng dư hoặc mua chuồng gà.
 5. Bấm đồng hồ để đổi ánh sáng và thời tiết. Mỗi chu kỳ kéo dài 40 phút. Đồng hồ sản xuất chạy theo thời gian thực, kể cả khi đóng game. Chọn Nhân vật để đổi giữa Nữ, Nam và Unknown.
 
@@ -38,15 +38,15 @@ Chọn Chăn nuôi → Xây dựng để xây mỗi loại một lần. Bấm �
 | Công trình | Giá xây | Cám mỗi lứa | Số phút | Sản phẩm mỗi lứa | Giá bán lẻ |
 |---|---:|---:|---:|---|---:|
 | Ao vịt | Có sẵn | 1 | 1 | Trứng vịt | 10 |
-| Cá ở ao vịt | Có sẵn | 1 | 2 | Cá chép | 28 |
+
 | Chuồng gà | 35 | 1 | 1 | Trứng gà | 13 |
 | Chuồng heo | 90 | 2 | 2 | Nấm truffle | 39 |
 | Chuồng bò | 125 | 2 | 1 | Sữa bò | 25 |
 | Chuồng cừu | 110 | 1 | 2 | Len cừu | 34 |
-| Ao cá | 75 | 1 | 2 | Cá chép | 28 |
 
 
-Ao cá riêng cho thêm một lứa cá song song với ao vịt. Mở vườn và chặt cây để tăng từ 12 lên 36 ô. Khi có 24 ô, có thể nhận đơn sỉ và giữ ô với bình đôi để tưới cả luống.
+
+Mở vườn và chặt cây để tăng từ 12 lên 36 ô. Khi có 24 ô, có thể nhận đơn sỉ và giữ ô với bình đôi để tưới cả luống.
 
 ## Điều khiển và sân Noel
 

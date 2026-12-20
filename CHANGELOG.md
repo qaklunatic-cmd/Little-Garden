@@ -1,5 +1,11 @@
 # Little Garden · Nhật ký thay đổi
 
+## 1.8 · Chung tay chăm vườn
+
+- Khi chủ vườn online, khách có thể tưới cây khô và cho vật nuôi ăn. Máy chủ vườn kiểm tra trạng thái và trừ cám của vườn một lần mỗi lứa.
+- Tạm dừng nuôi cá. Hoàn 75 xu cho ao cá đã xây, 28 xu mỗi cá đã thu hoặc tới hạn và trả cám cho lứa đang nuôi.
+- Ao vịt có màu theo độ sâu, sóng theo vịt bơi, bọt ven bờ và gợn mưa. Bỏ hiệu ứng chấm mờ trước nhân vật.
+
 ## 1.7 · Hẹn nhau trong vườn
 
 - Tùy chọn lưu Firebase, chuyển vườn bằng mã riêng, sao lưu trước khi đổi vườn và kiểm tra phiên bản khi đồng bộ. Vẫn chơi ngoại tuyến được.

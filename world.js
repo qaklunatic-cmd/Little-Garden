@@ -174,11 +174,11 @@ function pine(x,z,h){
 
 
 // A shared gust travels across the lawn and canopy. Apply the same displacement to shadow passes.
-const windTime={value:0},obstruction={value:0};
+const windTime={value:0};
 function gardenShader(mat,kind,depth=false){
  mat.customProgramCacheKey=()=>kind+String(depth);
  mat.onBeforeCompile=sh=>{
-  sh.uniforms.windTime=windTime;sh.uniforms.obstruction=obstruction;
+  sh.uniforms.windTime=windTime;
   if(kind!=='solid'){
    const grass=kind==='grass';
    sh.vertexShader='uniform float windTime;\n'+sh.vertexShader.replace('#include <begin_vertex>',`
@@ -194,18 +194,7 @@ function gardenShader(mat,kind,depth=false){
    transformed.z+=.037*gust+.024*sin(windTime*3.1+position.x*4.+anchor.z);`}
    `);
   }
-  if(!depth){
-   sh.vertexShader='varying vec3 cameraPoint;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\ncameraPoint=mvPosition.xyz;');
-   sh.fragmentShader='uniform float obstruction;varying vec3 cameraPoint;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
-    #include <clipping_planes_fragment>
-    if(obstruction>0. && -cameraPoint.z<obstruction-.55){
-     float fraction=clamp(-cameraPoint.z/obstruction,0.,1.);
-     float edge=length(cameraPoint.xy*vec2(1.,.79));
-          float coverage=smoothstep(.32+.19*fraction,.64+.44*fraction,edge);
-     float noise=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
-     if(noise>coverage+.09)discard;
-    }`);
-  }
+
  }
 }
 gardenShader(matStatic,'solid');
@@ -418,8 +407,39 @@ flush();for(let i=0;i<3;i++){
 flush(stallGroup);
 const duckPond=new T.Group();scene.add(duckPond);duckPond.position.set(site(0)[0],0,site(0)[1]);
 // Water lilies and stone bank
-disk(0x2ba8ab,0,.021,0,3.91,.047,4.38);
-disk(0x50c9bd,-.08,.035,.12,3.39,.026,3.78);
+// Local-space pond, with ripples following the ducks even after relocation.
+const pondFx={clock:windTime,daylight:{value:1},rainfall:{value:0},ducks:{value:[new T.Vector2(),new T.Vector2()]}};
+const waterSurface=new T.Mesh(new T.CircleGeometry(1,96),new T.ShaderMaterial({
+ uniforms:pondFx,
+ vertexShader:`varying vec2 p;
+ void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform float clock,daylight,rainfall;
+ uniform vec2 ducks[2];varying vec2 p;
+ float ring(float x,float width){return 1.-smoothstep(width*.26,width,abs(x));}
+ void main(){
+ float t=clock;vec2 q=p*vec2(1.98,-2.18);
+ vec2 v=q+vec2(.064*sin(q.y*6.+t),.058*cos(q.x*5.-t*.8));
+ float waves=sin(v.x*7.+v.y*3.+t*.93)+sin(v.y*11.-t*.84)+cos(v.x*9.-v.y*8.+t*.71);
+ float shore=length(p)+.009*waves;
+ vec3 col=mix(vec3(.014,.315,.39),vec3(.084,.77,.57),smoothstep(.1,1.,shore));
+ col+=vec3(.013,.036,.038)*waves;
+ float foam=ring(shore-.906,.016)*smoothstep(-.7,1.,waves)+.66*smoothstep(.92,.99,shore);
+ float shine=sin(v.y*32.+v.x*3.+t*1.4)+sin(v.x*12.-t)+sin(v.y*16.+v.x*4.-t);
+ foam+=.78*smoothstep(2.37,2.91,shine);
+ for(int i=0;i<2;i++){
+ float d=length(q-ducks[i]);float r=fract(t*.72+float(i)*.36);
+ foam+=ring(d-.135-.32*r,.016)*(1.-r)*.82+.36*ring(d-.16,.024);
+ col*=.64+.36*smoothstep(.06,.25,d);
+ }
+ vec2 cell=q*3.;float k=fract(t*1.48+fract(sin(dot(floor(cell),vec2(54.2,27.5)))*1267.));
+ foam+=rainfall*ring(length(fract(cell)-.5)-k*.46,.046)*(1.-k);
+ col=mix(col,vec3(.77,1.,.94),clamp(foam,0.,.88));
+ gl_FragColor=vec4(col*mix(vec3(.093,.16,.27),vec3(1.),daylight),1.);
+ #include <encodings_fragment>
+ }`
+}));
+waterSurface.rotation.x=-Math.PI/2;waterSurface.scale.set(1.98,2.18,1);waterSurface.position.y=.05;duckPond.add(waterSurface);
+
 for(let i=0;i<31;i++){
  let a=i*6.283/31,x=0+Math.cos(a)*1.92,z=Math.sin(a)*2.13;
  round(i%3?0x958e76:0xc2ba9b,x,.085,z,.51+R()*.28,.26+R()*.24,.64,a);
@@ -429,7 +449,7 @@ for(let i=0;i<13;i++){
  let x=0+R()*2.19-1.05,z=R()*2.81-1.37;
  if(i%2)disk(0x639b39,x,.075,z,.6,.04,.46);
  if(i%4===1)flower(x,z,0xffa4c6,.23);
- box(0xacf4de,x,.055,z+.32,.1+R()*.49,.012,.039)
+ R();
 }
 flush(duckPond);
 for(let i=0;i<110;i++){
@@ -561,9 +581,6 @@ function animal(i){
  part=joint(.25,.11);oval(0xffd246,0,.36,.16,.36,.36,.36);
  oval(0xf46c18,0,.32,.34,.21,.11,.19);
  for(let k of [-1,1]){oval(dark,k*.118,.404,.287,.063,.075,.06);oval(0xffffff,k*.124,.421,.311,.02,.021,.02)}
- }else if(i===5){
- oval(0xf8752c,0,.17,0,.25,.25,.68);oval(white,0,.19,.11,.26,.24,.17);
- for(let s of [-1,1])oval(0xe85224,s*.084,.16,-.31,.18,.06,.24,s*.45);
  }else if(i===1){
  oval(white,0,.35,0,.52,.56,.61);for(let k of [-1,1])oval(0xf5cd9a,k*.232,.36,-.04,.15,.28,.42);
  part=joint(.4,.11);for(let k of [-1,1])leg(k*.102,.25,0,oat,.2,.087);
@@ -596,10 +613,7 @@ function populate(i){
  let [x,z]=site(i),p=pens3D[i];
  if(!p||p.done)return;
  p.done=true;p.empty.visible=false;
- if(i===5){
- disk(0xb0926e,0,.056,0,2.99,.108,2.97);disk(0x36abb4,0,.116,0,2.75,.054,2.73);
- for(let j=0;j<20;j++)round(j%2?0xaa9784:0xc1b49b,1.38*Math.sin(j*.314),.12,1.38*Math.cos(j*.314),.48,.27,.47);
- }else{
+ {
  for(let a of [-1,1]){
  for(let b of [-1,1])disk(wood,a*1.32,.374,b*1.29,.17,.748,.17);
  for(let y of [.27,.56]){box(oat,a*1.32,y,0,.105,.121,2.56);box(oat,0,y,a*1.29,2.61,.121,.105)}
@@ -612,36 +626,35 @@ function populate(i){
  box(wood,.747,.25,1.03,.77,.36,.43);box(0xe1bb54,.747,.434,1.03,.64,.056,.359)
  }
  flush(p.g);
- for(let j=0;j<(i===1||i===5?3:1);j++){
+ for(let j=0;j<(i===1?3:1);j++){
  let a=animal(i);p.g.add(a);stockActors.push({a,i,j})
  }
 }
 for(let i=1;i<6;i++){
  let [x,z]=site(i),g=new T.Group(),empty=new T.Group();scene.add(g);g.position.set(x,0,z);g.add(empty);
  pens3D[i]={g,empty,button:pin('',()=>visitPen(i))};
- if(s.pens[i].built)populate(i)
+ if(isPlaced(i))populate(i)
 }
-for(let j=0;j<3;j++){
- const a=animal(5);a.scale.setScalar(.72);duckPond.add(a);stockActors.push({a,i:5,j,shared:true})
-}
+
 function animateStock(time){
  for(const actor of stockActors){
-  const {a,i,j}=actor,{neck,legs}=a.userData, slot=actor.shared?6:i,fed=s.pens[slot].due>Date.now();
-  const t=time-(mealStarted[slot]??-100),water=i===0||i===5,bird=i===1;
+  const {a,i,j}=actor,{neck,legs}=a.userData, slot=i,fed=s.pens[slot].due>Date.now();
+  const t=time-(mealStarted[slot]??-100),water=i===0,bird=i===1;
   const u=time*(water?.68:.88)+j*(i?2.094:Math.PI)+i;
   const eating=fed&&(t<6||Math.sin(time*.56+i)>.52);
   const dt=Math.min(.15,time-(actor.last??time));actor.last=time;
   const k=actor.mix=T.MathUtils.damp(actor.mix??0,+eating,2.25,dt);
-  const w=i===0?1.04:i===5?.87:bird?.73:.43,h=water?w:bird?.51:.29;
+  const w=i===0?1.04:bird?.73:.43,h=water?w:bird?.51:.29;
   let x=w*Math.sin(u),z=h*Math.cos(u)+(water?0:bird?.15:.07);
-  let tx=water?(j-.7)*.53:bird?.22+j*.36:.65,tz=water?(actor.shared?-.42:.56):bird?.63:.23;
+  let tx=water?(j-.7)*.53:bird?.22+j*.36:.65,tz=water?.56:bird?.63:.23;
   const X=T.MathUtils.lerp(x,tx,k),Z=T.MathUtils.lerp(z,tz,k);
   const speed=Math.min(1,Math.hypot(X-a.position.x,Z-a.position.z)/Math.max(.001,dt)*3);
   const facing=k>.65?0:Math.atan2(X-a.position.x,Z-a.position.z);
   let delta=facing-a.rotation.y;
   a.rotation.y+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-dt*7));
   let step=Math.sin(time*(bird?13:8)+j),bite=k*(.76+.24*Math.sin(time*(bird?11:6)+j));
-  a.position.set(X,water?(actor.shared?-.06:i?.02:.071)+.014*Math.sin(u*5)+bite*(i?.07:-.055):.025+Math.abs(step)*speed*.032,Z);
+  a.position.set(X,water?.071+.014*Math.sin(u*5)+bite*(i?.07:-.055):.025+Math.abs(step)*speed*.032,Z);
+  if(water)pondFx.ducks.value[j].set(X,Z);
   a.rotation.x=water?bite*(i?-.52:.51):.085*bite;
   a.rotation.z=water?.08*Math.cos(u*4):.045*step*speed;
   neck.rotation.x=.065*Math.sin(u*4)+bite*(bird?1.33:i?.78:1.14);
@@ -687,8 +700,8 @@ function goPlot(i,whole=false){
 }
 function cancelTrip(){pending=null;if(!cutting)route=[]}
 function scenePick(e){
- if(visiting)return ()=>walkToGuestPoint(e);
- let index=pick(e),hit=ray.intersectObjects(sites.filter((_,k)=>k<5?s.pens[k+1].built:k===5||cottageGroup.visible),false)[0];
+ if(visiting)return ()=>guestTap(e);
+ let index=pick(e),hit=ray.intersectObjects(sites.filter((_,k)=>k<5?isPlaced(k+1):k===5||cottageGroup.visible),false)[0];
  let obj=hit?.object.userData;
  let best=hit?.distance??Infinity;
  if(festive.visible){let h=ray.intersectObject(noel,true)[0];if(h&&h.distance<best){obj={name:'Thông Noel',fn:visitTree};best=h.distance}}
@@ -732,7 +745,7 @@ function refresh(){syncMap();
  if(plants[i])scene.remove(plants[i]);plants[i]=null;
  let p=s.plots[i],tag=tags[i];m.visible=i<s.plots.length;
  m.material.color.set(p?.wet?0x341609:0x753418);
- tag.hidden=!p||(!ripe(p)&&p.wet);tag.innerHTML=tag.hidden?'':cropBadges[+ripe(p)];tag.setAttribute('aria-label',ripe(p)?'Thu hoạch':'Tưới nước');
+ tag.hidden=!p||(visiting&&ripe(p))||(!ripe(p)&&p.wet);tag.innerHTML=tag.hidden?'':cropBadges[+ripe(p)];tag.setAttribute('aria-label',ripe(p)?'Thu hoạch':'Tưới nước');
  if(!p)return;
  let stage=stageOf(p);
  let a=makeGardenPlant(crops[p.k][0],stage);
@@ -758,7 +771,7 @@ function updateCamera(dt){
  const d=view.dist,flat=d*Math.cos(view.pitch);
  cam.position.set(target.x+flat*Math.sin(view.yaw),target.y+d*Math.sin(view.pitch),target.z+flat*Math.cos(view.yaw));
  cam.position.y=Math.max(.51,cam.position.y);cam.lookAt(target);cam.updateMatrixWorld();
- obstruction.value=view.follow?d:0;
+ 
  const rear=target.z< -7.65&&cam.position.z> -7.2&&view.pitch<1.24;
  cottageGroup.visible=stallGroup.visible=!rear;document.body.classList.toggle('rear',rear);
  $('trip').hidden=!pending;
@@ -770,7 +783,7 @@ function updateCamera(dt){
  const goal=zones[s.plots.length/6-2];
  for(let i=1;i<6;i++){
  let b=pens3D[i].button,[x,z]=site(i);
- b.hidden=!s.pens[i].built||!(target.z< -5.1||!view.follow&&view.dist>17);
+ b.hidden=!isPlaced(i)||!(target.z< -5.1||!view.follow&&view.dist>17);
  if(!b.hidden){
  let txt=types[i][0]+' '+statusOf(i);
  if(b.textContent!==txt)b.textContent=txt;
@@ -1057,6 +1070,7 @@ function skyTick(dt,now){
  if(!visiting&&Date.now()>=s.nextWeather){setClimate(pickClimate());refresh();ui();note(wetNow()?'Mưa đang tưới vườn':climate[s.weather])}
  const h=hour(),phase=(h-6)*Math.PI/12;
  const f=T.MathUtils.smoothstep(Math.sin(phase),-.27,.27),tw=4*f*(1-f),dark=1-f;
+ pondFx.daylight.value=f;pondFx.rainfall.value=wetNow()?1:0;
  const w=s.weather,storm=w==='storm';
  weatherCover=skyMix(weatherCover,({clear:.105,cloudy:.59,rain:.81,storm:.98,fog:.51})[w],Math.min(1,dt*.85));
  mist=skyMix(mist,w==='fog'?1:0,Math.min(1,dt*.8));

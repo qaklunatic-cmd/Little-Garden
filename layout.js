@@ -36,6 +36,7 @@ function previewAt(x,z){
 }
 function layoutCamera(){inspect(0,-6.1,Math.max(30*innerHeight/Math.max(120,innerHeight-90),20/cam.aspect),0,1.555)}
 function startLayout(i){
+ if(i===5||visiting)return;
  if(cutting||airborne)return note('Hãy đợi nhân vật dừng lại');
  modal.close();cancelTrip();keys.clear();stick.x=stick.y=0;
  placement={i,view:{...view},goal:goalPoint.clone()};

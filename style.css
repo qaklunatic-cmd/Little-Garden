@@ -82,7 +82,7 @@ footer .bar{width:auto}#next{width:auto;white-space:nowrap}
 #guestBar,#company{position:fixed;z-index:3;left:50%;transform:translateX(-50%);padding:9px 14px;align-items:center;gap:10px;max-width:98vw;width:max-content}
 #guestBar{display:none;top:14px}
 .visiting #guestBar{display:flex}
-.visiting :is(header,footer,aside,#markers,nav button:first-child){display:none!important}
+.visiting :is(header,footer,aside,#markers .pin,nav button:first-child){display:none!important}
 #company{top:90px;border-radius:18px;background:#143724d6;color:#fff7d6;pointer-events:none;font-size:12px}
 .editing #company{display:none}
 .net input{font:inherit;width:100%;background:#fffaf0;border:1px solid #b48452;border-radius:12px;padding:12px;color:var(--ink);user-select:text}

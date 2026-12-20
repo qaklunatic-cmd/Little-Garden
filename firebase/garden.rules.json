@@ -66,6 +66,9 @@
             },
             "$other": {
               ".validate": false
+            },
+            "help": {
+              ".validate": "newData.isString() && newData.val().matches(/^[a-f0-9]{16}:[wf][0-9]{1,2}$/)"
             }
           }
         }

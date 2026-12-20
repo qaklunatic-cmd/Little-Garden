@@ -62,7 +62,7 @@ function decodeGarden(body,guest=false){
 }
 function publicBody(){
  const {land,cuts,stored,layout,weather,skyStart,nextWeather,day,dayStart,plots,pens}=s;
- return JSON.stringify({land,cuts,stored,layout,weather,skyStart,nextWeather,day,dayStart,plots,pens:pens.map(({built,due})=>({built,due,stock:0}))})
+ return JSON.stringify({ticket:social.ticket,rations:s.feed,land,cuts,stored,layout,weather,skyStart,nextWeather,day,dayStart,plots,pens:pens.map(({built,due})=>({built,due,stock:0}))})
 }
 function remember(key,rev,body){
  keepLocal('key',key);keepLocal('rev',rev);keepLocal('base',body);
@@ -161,7 +161,7 @@ function onlineMenu(tab='friends'){
  else if(tab==='friends'){
   text+='<h3>Tên trong vườn</h3><div class="row"><input id="nickname" maxlength="16" aria-label="Tên trong vườn"><button onclick="changeName()">Lưu tên</button></div>';
   if(social.host)text+='<h3>Vườn đang mở · '+social.room+'</h3><div class="row"><input id="invite" readonly value="'+inviteURL(social.room)+'"><button onclick="copyField(\'invite\')">Chép link</button></div><div class="jump"><button onclick="wave()">👋 Vẫy tay</button><button onclick="closeGarden()">Đóng vườn</button></div>';
-  else text+='<h3>Mời bạn tới chơi</h3><p>Khách được dạo chơi và thấy bạn di chuyển. Kho đồ, xu và quyền chăm vườn thuộc về bạn.</p><button class="primary" onclick="openGarden()">Mở vườn & tạo link</button>';
+  else text+='<h3>Mời bạn tới chơi</h3><p>Khi bạn online, khách có thể tưới cây và cho ăn bằng cám của vườn. Chỉ bạn được thu hoạch và tiêu xu.</p><button class="primary" onclick="openGarden()">Mở vườn & tạo link</button>';
   text+='<h3>Ghé vườn bạn</h3><div class="row"><input id="friendCode" placeholder="Mã mời hoặc đường dẫn" autocomplete="off"><button onclick="enterGarden()">Ghé thăm</button></div>'
  }else{
   if(!social.key)text+='<p>Chơi ngay trên máy hoặc bật Firebase để dùng cùng một vườn trên nhiều thiết bị.</p><button class="primary" onclick="enableCloud()">Bật lưu Firebase</button>';
@@ -225,7 +225,7 @@ async function openGarden(){
   cloudStatus('Đang mở vườn…');await network();
   if($('nickname'))keepLocal('name',cleanName($('nickname').value));
   if(!social.room)social.room=randomCode(6).toUpperCase();
-  social.host=true;await publishView();keepLocal('room',social.room);
+  social.ticket=randomCode(8);social.host=true;await publishView();keepLocal('room',social.room);
   listenRoom(social.room);cloudStatus('Vườn đang mở · gửi link mời cho bạn bè');onlineMenu()
  }catch(e){social.host=false;problem(e)}finally{social.opening=false}
 }
@@ -244,6 +244,13 @@ function applyVisit(data){
   return
  }
  const v=decodeGarden(data.garden,true);
+ social.owner=data.owner;social.ticket=v.ticket;social.rations=v.rations;
+ v.pens[5].built=false;
+ for(let j=0;j<5;j++)if(!s.pens[j].due&&v.pens[j].due>Date.now())mealStarted[j]=performance.now()/1000;
+ if(social.help){
+  const code=social.help.split(':')[1],j=Number(code.slice(1));
+  if(code[0]==='w'?v.plots[j]?.wet:v.pens[j]?.due){social.help=null;note('Đã giúp bạn chăm vườn!');ping(810)}
+ }
  // Assign only allowed fields; never load a visitor's wallet, inventory or settings.
  for(const k of ['land','cuts','stored','layout','weather','skyStart','nextWeather','day','dayStart','plots','pens'])s[k]=v[k];
  $('gardenName').textContent='Vườn của '+cleanName(data.name);
@@ -255,7 +262,7 @@ function applyVisit(data){
  }
  refresh();ui();
  if(!passable(farmer.position.x,farmer.position.z)){cancelTrip();farmer.position.set(0,0,1)}
- if(!social.entered){social.entered=true;farmer.position.set(0,0,2.8);listenRoom(visitCode);note('Chạm đất để dạo vườn · E để chào')}
+ if(!social.entered){social.entered=true;farmer.position.set(0,0,2.8);listenRoom(visitCode);note('Chạm cây để tưới · Chạm chuồng hoặc ao để cho ăn')}
 }
 async function registerPresence(){
  try{await social.me.onDisconnect().remove();social.lastSent='';sendPose()}catch(e){if(social.host||social.entered)problem(e)}
@@ -264,6 +271,7 @@ function sendPose(){
  if(!social.me||!social.connected||!(social.host||social.entered))return;
  const f=farmer.position,round=n=>Math.round(n*100)/100;
  const data={x:round(f.x),y:round(f.y),z:round(f.z),a:round(farmer.rotation.y%(2*Math.PI)),avatar:s.avatar,name:(social.wave>Date.now()?'👋 ':'')+profileName()};
+ if(visiting&&social.help)data.help=social.help;
  const body=JSON.stringify(data);
  if(body===social.lastSent&&Date.now()-social.lastTime<25000)return;
  social.lastSent=body;social.lastTime=Date.now();
@@ -278,7 +286,7 @@ function listenRoom(code){
   const ids=Object.keys(list).filter(k=>Date.now()-list[k].time<90000).slice(0,5);
   for(let [id,p] of social.players)if(!ids.includes(id)){scene.remove(p.group);social.players.delete(id)}
   for(const id of ids){
-   const data=list[id];let player=social.players.get(id);
+   const data=list[id];if(data.help&&social.players.get(id)?.data?.help!==data.help)applyHelp(data);let player=social.players.get(id);
    if(!player){
     const group=new T.Group();scene.add(group);group.position.set(data.x,data.y,data.z);group.scale.setScalar(1.22);
     player={group};social.players.set(id,player);note(cleanName(data.name)+' vừa vào vườn')
@@ -330,7 +338,7 @@ async function connectGarden(){
   if(social.room){
    const doc=(await timed(roomRef(social.room).child('view').get())).val();
    if(doc?.owner===social.uid){
-    social.host=true;await publishView();listenRoom(social.room);
+    social.ticket=randomCode(8);social.host=true;await publishView();listenRoom(social.room);
     if(!social.key)cloudStatus('Vườn đang mở · lưu trên máy')
    }else{social.room='';keepLocal('room','')}
   }
@@ -345,3 +353,41 @@ addEventListener('online',()=>{
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden&&!visiting&&social.watching)saveCloud().catch(problem)
 });
+// A visitor submits a target only. The host validates it and changes their own game.
+function guestTap(e){
+ if(!social.entered)return;
+ const i=pick(e),hits=ray.intersectObjects(sites.slice(0,6).filter((_,n)=>n===5||isPlaced(n+1)),false);
+ const hit=hits[0],crop=i>=0&&ray.intersectObjects([soil[i],plants[i]].filter(Boolean),false)[0];
+ if(!hit&&!crop)return walkToGuestPoint(e);
+ if(!social.connected||!social.players.has(social.owner)||!social.ticket)return note('Chủ vườn cần online để nhận giúp đỡ');
+ if(hit&&(!crop||hit.distance<crop.distance)){
+  const j=(sites.indexOf(hit.object)+1)%6;
+  if(s.pens[j].due)return note('Đàn này đã được ăn');
+  if(social.rations<types[j][3])return note('Vườn chưa đủ cám');
+  return visitSite(j,()=>offerHelp('f',j),types[j][1])
+ }
+ const p=s.plots[i];
+ if(!p||p.wet||ripe(p))return note('Ô này không cần tưới');
+ const v=soil[i].position;
+ travel(v.x,v.z+.45,()=>offerHelp('w',i),'Tưới giúp')
+}
+function offerHelp(kind,i){
+ if(!social.connected||!social.ticket)return note('Chưa kết nối');
+ const pos=kind==='w'?soil[i].position:null;
+ if(pos)animateFarmer(i,'water');else perform('feed',...site(i));
+ social.help=social.ticket+':'+kind+i;sendPose();note('Đang gửi trợ giúp…');
+ clearTimeout(social.waitHelp);social.waitHelp=setTimeout(()=>{if(social.help){social.help=null;note('Chưa được xác nhận · kiểm tra lại vườn')}},5000)
+}
+function applyHelp(data){
+ if(!social.host||social.conflict||!data.help||!data.help.startsWith(social.ticket+':'))return;
+ const code=data.help.split(':')[1],i=Number(code.slice(1)),p=s.plots[i];
+ if(code[0]==='w'){
+  if(!p||p.wet||ripe(p))return;
+  water(p)
+ }else{
+  if(i>=5||!isPlaced(i)||s.pens[i].due||s.feed<types[i][3])return;
+  s.feed-=types[i][3];s.pens[i].due=Date.now()+types[i][4]*60000;mealStarted[i]=performance.now()/1000
+ }
+ refresh();ui();note(cleanName(data.name)+(code[0]==='w'?' đã tưới cây':' đã cho ăn'));ping(720)
+}
+
