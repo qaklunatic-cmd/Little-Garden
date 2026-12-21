@@ -120,3 +120,5 @@ body[data-tool=move] [data-mode=move],body[data-tool=grass] [data-mode=grass],bo
 @media(max-width:630px){.editing #editTools{flex-wrap:wrap;width:96vw;justify-content:center}#buildTray{top:106px!important}}
 
 #packBtn{background:#ffdfaa}#packBtn[hidden]{display:none}@media(max-width:520px){#designer:not([hidden]){flex-wrap:wrap;justify-content:center}#designer div{width:100%;text-align:center}}
+
+#designer button[hidden]{display:none!important}#designer:not([hidden]){flex-wrap:wrap;justify-content:center}#designer div{max-width:94vw}#rotateBtn{background:#ffdf90}.editing #editTools button{padding-inline:clamp(5px,1vw,14px)}@media(max-width:680px){#designer div{width:100%;text-align:center}#designer button{padding:7px;font-size:12px}.editing #editTools{gap:3px}}

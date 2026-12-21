@@ -557,9 +557,9 @@ function addPlots(){
  for(let i=soil.length;i<s.plots.length;i++){
  let m=new T.Mesh(cube,new T.MeshLambertMaterial({map:texture}));
  const [x,z]=site(18+i);
- m.position.set(x,.15,z);m.scale.set(1.49,.24,1.49);m.receiveShadow=true;scene.add(m);soil.push(m);
+ m.position.set(x,.15,z);const sideLen=i<s.legacy?1.49:1.199;m.scale.set(sideLen,.24,sideLen);m.receiveShadow=true;scene.add(m);soil.push(m);
  const g=new T.Group();plotGroups.push(g);scene.add(g);g.position.set(x,0,z);
- for(let side of [-1,1]){box(oat,.747*side,.16,0,.044,.27,1.52);box(oat,0,.16,.747*side,1.52,.27,.044)}
+ if(i>=s.legacy){g.scale.set(.8,1,.8);for(let n=0;n<6;n++)round(0x995c32,Math.sin(n*17)*.58,.253,Math.cos(n*7)*.57,.08,.055,.073)}else for(let side of [-1,1]){box(oat,.747*side,.16,0,.044,.27,1.52);box(oat,0,.16,.747*side,1.52,.27,.044)}
  flush(g);
  const lines=new T.Group();g.add(lines);g.userData.lines=lines;
  for(let n=-2;n<=2;n++)round(0x72381c,0,.265,n*.255,1.29,.081,.185);
@@ -683,11 +683,11 @@ siteBox('Ao vịt',site(0)[0],.23,site(0)[1],3.68,.59,3.9,()=>visitPen(0));
 siteBox('Quầy hàng',3.25,1,-4.35,3.32,2.21,1.99,()=>market(()=>panel()));
 siteBox('Nhà vườn',-3,1.73,-5.44,4.31,3.51,3.73,house);
 siteBox('Nhà vườn',-6,1.52,-6.08,2.28,2.97,2.87,house);
-function house(){travel(site(16)[0]+1,site(16)[1]+2.87,()=>show('Nhà vườn','<p>Ngày '+s.day+' · Đã giao '+s.orders+' đơn rau và '+s.shipments+' giỏ nông trại.</p><div class="jump"><button onclick="panel()">Kho</button><button onclick="ranchMenu()">Chăn nuôi</button><button class="primary" onclick="avatarMenu()">Nhân vật</button></div>'),'Nhà vườn')}
+function house(){travel(...localSite(16,1,2.87),()=>show('Nhà vườn','<p>Ngày '+s.day+' · Đã giao '+s.orders+' đơn rau và '+s.shipments+' giỏ nông trại.</p><div class="jump"><button onclick="panel()">Kho</button><button onclick="ranchMenu()">Chăn nuôi</button><button class="primary" onclick="avatarMenu()">Nhân vật</button></div>'),'Nhà vườn')}
 function market(fn){visitSite(15,()=>{const [x,z]=site(15);farmer.rotation.y=Math.atan2(x-farmer.position.x,z-farmer.position.z);fn()},'Quầy hàng')}
 function visitTree(){visitSite(6,()=>{panel()},'Thông Noel')}
 function visitLand(){
- const z=zones[s.plots.length/6-2];if(!z)return landMenu();
+ const z=zones[clearedLand()];if(!z)return landMenu();
  travel(clamp(z[2],-8,8),3.25,landMenu,z[0])
 }
 let pending=null,idleTime=0;
@@ -743,8 +743,8 @@ for(const t of timber)t.btn=pin('🪓',()=>cut(t));
 let cutting=null,route=[],hover=-1;
 function syncMap(){
  addPlots();
- let complete=s.plots.length/6-2,goal=zones[complete];
- frames.forEach((f,i)=>f.visible=i<complete+2);
+ let complete=clearedLand(),goal=zones[complete];
+ frames.forEach((f,i)=>f.visible=false);
  borders.forEach((b,i)=>b.visible=i===s.land);
  outline.visible=!!goal;
  if(goal)outline.position.set(goal[2],0,goal[3]);
@@ -772,7 +772,7 @@ function refresh(){syncMap();
  if(!p||!m.visible)return;
  let stage=stageOf(p);
  let a=makeGardenPlant(crops[p.k][0],stage);
- if(stage===1)a.scale.multiplyScalar(.68);
+ if(i>=s.legacy)a.scale.multiplyScalar(.8);if(stage===1)a.scale.multiplyScalar(.68);
  a.position.copy(m.position);a.position.y=.27;a.rotation.y=Math.sin(i*2.4)*.32;scene.add(a);plants[i]=a
  });resize()
 }
@@ -803,7 +803,7 @@ function updateCamera(dt){
  tags.forEach((tag,i)=>{
  if(!tag.hidden){let v=soil[i].position;project(tag,v.x+.51,.43,v.z+.52)}
  });
- const goal=zones[s.plots.length/6-2];
+ const goal=zones[clearedLand()];
  for(let i=1;i<6;i++){
  let b=pens3D[i].button,[x,z]=site(i);
  b.hidden=!isPlaced(i)||!(target.z< -5.1||!view.follow&&view.dist>17);
@@ -826,7 +826,7 @@ function inspect(x,z,d,yaw,pitch){
  view.distT=d;view.pitchT=pitch;view.yawT=yaw;updateCamera(1)
 }
 function overview(){inspect(0,s.land?-5:-7,Math.max(39,23/cam.aspect),.025,1.39)}
-function focusZone(k){const [x,z]=site(30+k*6);inspect(x,z,Math.max(9.8,6/cam.aspect),.14,1.1)}
+function focusZone(k){const [x,z]=zones[k].slice(2,4);inspect(x,z,Math.max(9.8,6/cam.aspect),.14,1.1)}
 function followPlayer(){
  if(!view.follow){view.distT=Math.min(view.distT,13);view.pitchT=.72}
  view.follow=true
@@ -847,6 +847,7 @@ function highlight(i){
 const keys=new Set(),stick={x:0,y:0},velocity=new T.Vector2();
 let airborne=0,vy=0,level=0;
 function passable(x,z){
+ if(s.ground[cellKey(x,z)]==="water")return false;
  if(z< -21.55||z>12.6||Math.abs(x)>11.45)return false;
  const ax=Math.abs(x);
  if(z>9.32||z< -19.32||ax>8.94){
@@ -858,12 +859,13 @@ function passable(x,z){
  if(z>3.93&&(!s.land||x<(s.land>=2?-8.32:-4.31)||x>(s.land===4?8.32:s.land===3?4.3:.73)))return false;
  
  
- for(let i=54;i<54+s.orchard.length;i++)if(isPlaced(i)&&blocks(i,x,z))return false;
+ for(let i=90;i<90+s.orchard.length;i++)if(isPlaced(i)&&blocks(i,x,z))return false;
  for(let i=0;i<18;i++)if(isPlaced(i)&&blocks(i,x,z))return false;
  return !timber.some(t=>t.g.visible&&Math.hypot(x-t.g.position.x,z-t.g.position.z)<.45)
 }
 function floorAt(x,z){
- return soil.some(m=>m.visible&&Math.abs(x-m.position.x)<.77&&Math.abs(z-m.position.z)<.77)?.275:.026
+ const k=s.ground[cellKey(x,z)];if(k==="bridge")return .13;if(k==="hill")return .35;
+ return soil.some(m=>m.visible&&Math.abs(x-m.position.x)<m.scale.x/2&&Math.abs(z-m.position.z)<m.scale.z/2)?.275:.026
 }
 // Find a walkable route to a marked tree even from the side yard.
 function pathTo(x,z){
@@ -920,7 +922,7 @@ function interact(){
  for(const t of timber)if(!t.btn.hidden&&v.distanceTo(t.g.position)<2.2)return cut(t);
  if(festive.visible&&siteDistance(6)<2.21)return visitTree();
  if(siteDistance(15)<2.4)return market(()=>panel());
- if(Math.hypot(v.x-site(16)[0]-1,v.z-site(16)[1]-2)<1.46)return house();
+ if(Math.hypot(v.x-localSite(16,1,2)[0],v.z-localSite(16,1,2)[1])<1.46)return house();
  for(let i=0;i<6;i++)if(isPlaced(i)&&siteDistance(i)<(i?2.63:2.91))return visitPen(i);
  let best=2.15,index=-1;
  soil.forEach((m,i)=>{if(!m.visible)return;let dx=m.position.x-v.x,dz=m.position.z-v.z;
@@ -959,7 +961,7 @@ canvas.onpointerdown=e=>{
  if(touches.size>1){clearTimeout(hold);drag=null;pinch=gap();return}
  const i=pick(e);
  drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:view.yawT,pitch:view.pitchT,i,used:e.button!==0};
- if(!visiting&&i>=0&&!drag.used)hold=setTimeout(()=>{if(drag&&!drag.moved&&!cutting&&s.gear[0]&&s.plots.length>=24){drag.used=true;goPlot(i,true)}},500)
+ if(!visiting&&i>=0&&!drag.used)hold=setTimeout(()=>{if(drag&&!drag.moved&&!cutting&&s.gear[0]&&s.plots.length>=9){drag.used=true;goPlot(i,true)}},500)
 };
 function gap(){let [a,b]=touches.values();return Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]))}
 canvas.onpointermove=e=>{
@@ -1134,8 +1136,8 @@ function standUp(){if(sitting&&view.follow)view.distT=10;document.body.classList
 function sitDown(){
  if(sitting)return standUp();
  const [x,z]=site(12);
- travel(x,z-.82,()=>{
-  sitting=true;document.body.classList.add('seated');farmer.rotation.y=Math.PI;idleTime=0;until=0;
+ travel(...localSite(12,0,-.82),()=>{
+  sitting=true;document.body.classList.add('seated');farmer.rotation.y=Math.PI+turnAngle(12);idleTime=0;until=0;
   $('stand').hidden=false;view.yawT=Math.PI+.36;view.pitchT=.39;view.distT=5.15;
   if(CH)playBase(CH,'idle',.2)
  },'Ghế gỗ')
@@ -1183,7 +1185,19 @@ function renderGround(){
  terrainLayer.clear();const old=rand;rand=1721;
  for(let i=-11;i<=11;i++)for(let j=-25;j<=14;j++){
   const x=i*.75,z=j*.75,kind=terrainAt(x,z);
-  if(kind==='road'){
+  if(kind==='water'||kind==='bridge'){
+   box((i+j)%2?0x38b6bc:0x40bec0,x,.008,z,.754,.028,.754);
+   for(let n=0;n<2;n++)box(0x9be9dd,x+R()*.28-.14,.027,z+R()*.55-.28,.12+.15*R(),.008,.023);
+   for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]])if(!['water','bridge'].includes(terrainAt(x+dx*.75,z+dz*.75)))box(0x94dfba,x+dx*.35,.025,z+dz*.35,dx?.055:.754,.02,dz?.055:.754);
+   if(kind==='bridge'){
+    const cross=['bridge','water'].includes(terrainAt(x,z+.75))||['bridge','water'].includes(terrainAt(x,z-.75));
+    for(let n=-2;n<=2;n++)box(n%2?0xa46238:0xc4824b,x+(cross?n*.15:0),.074,z+(cross?0:n*.15),cross?.144:.75,.085,cross?.75:.144);
+    for(let k of [-1,1])box(0x76462c,x+(cross?0:k*.32),.124,z+(cross?k*.32:0),cross?.75:.043,.05,cross?.043:.75)
+   }
+  }else if(kind==='hill'){
+   box(0x947143,x,.14,z,.751,.28,.751);box(0x8ec749,x,.303,z,.755,.094,.755);
+   for(let j=0;j<3;j++)round(0xb5d956,x+R()*.5-.25,.35,z+R()*.5-.25,.09,.048,.12)
+  }else if(kind==='road'){
    box(0xdfb474,x,.006,z,.759,.022,.759);
    path(x,z,.96,.96)
   }else if((placement?.draft||s.ground)[cellKey(x,z)]){
@@ -1196,13 +1210,13 @@ function renderGround(){
 function withinGarden(x,z,w=0,h=0){
  if(Math.abs(x)+w>8.69||z-h< -18.9)return false;
  if(z+h<=4.04)return true;
- const k=s.plots.length/6-2;
+ const k=clearedLand();
  return k>0&&z+h<=8.75&&x-w>=(k>=2?-8.6:-4.3)&&x+w<=(k===4?8.6:k===3?4.3:.73)
 }
 function paintMode(kind){
  startLayout(12);if(!placement)return;
- document.body.dataset.tool=kind;placement.paint=kind;placement.draft={...s.ground};stamp.visible=false;
- $('itemName').textContent=({road:'Lát đường',grass:'Trồng cỏ',flowers:'Cỏ hoa'})[kind];
+ document.body.dataset.tool=kind;placement.paint=kind;$('rotateBtn').hidden=true;placement.draft={...s.ground};stamp.visible=false;
+ $('itemName').textContent=({road:'Lát đường',grass:'Trồng cỏ',flowers:'Cỏ hoa',water:'Kênh nước',bridge:'Cầu gỗ',hill:'Nâng đất'})[kind];
  $('locationHint').textContent='Kéo để vẽ · Hủy để hoàn tác';$('placeBtn').disabled=false;$('placeBtn').textContent='Lưu'
 }
 function brushAt(v){
@@ -1213,6 +1227,15 @@ function brushCell(v){
  if(!v)return;
  const x=Math.round(v.x/.75)*.75,z=Math.round(v.z/.75)*.75;
  if(!withinGarden(x,z))return;
+ const kind=placement.paint;
+ if(['water','bridge','hill'].includes(kind)){
+  if(Math.abs(x)<.75&&z>=1||Math.hypot(x-farmer.position.x,z-farmer.position.z)<.7)return;
+  for(let i=0;i<90+s.orchard.length;i++)if(isPlaced(i)){
+   const [a,b]=site(i),[w,h]=sizeOf(i);
+   if(Math.abs(x-a)<w+.37&&Math.abs(z-b)<h+.37)return
+  }
+  if(kind==='bridge'&&!['bridge','water'].includes(terrainAt(x,z))){$('locationHint').textContent='Tô cầu lên kênh nước';return}
+ }
  const k=cellKey(x,z);if(placement.draft[k]===placement.paint)return;
  placement.draft[k]=placement.paint
 }
@@ -1220,9 +1243,11 @@ function plotOrigin(i){
  const [x,z]=beds[bedOf(i)],row=i<12?Math.floor(i/4):Math.floor(i%6/2);
  return [x+(i%2-.5)*1.55,z+1.55*(row-1)]
 }
+function turnAngle(i){return (s.turns[i]||0)*Math.PI/2}
+function localSite(i,x,z){let a=turnAngle(i),[u,v]=site(i);return [u+x*Math.cos(a)+z*Math.sin(a),v+z*Math.cos(a)-x*Math.sin(a)]}
 function syncHouse(){
  for(const [n,dx,dz] of [[7,1,.25],[8,-2,-.39]]){
-  const [x,z]=site(16);sites[n].position.set(x+dx,sites[n].position.y,z+dz);sites[n].updateMatrixWorld()
+  const [x,z]=localSite(16,dx,dz);sites[n].rotation.y=turnAngle(16);sites[n].position.set(x,sites[n].position.y,z);sites[n].updateMatrixWorld()
  }
 }
 
@@ -1230,8 +1255,8 @@ function syncHouse(){
 function syncFurniture(){
  syncHouse();renderGround();orchardTree.visible=isPlaced(17);
  const [x,z]=site(15);
- sites[6].position.set(x,1,z);sites[6].updateMatrixWorld();
- const key=JSON.stringify([s.layout,s.packed,s.ground,s.plots.length])+s.pens.map(p=>+p.built).join('')+s.stored;
+ sites[6].rotation.y=turnAngle(15);sites[6].position.set(x,1,z);sites[6].updateMatrixWorld();
+ const key=JSON.stringify([s.layout,s.turns,s.packed,s.ground,s.plots.length])+s.pens.map(p=>+p.built).join('')+s.stored;
  if(meadow.userData.key===key)return;
  meadow.userData.key=key;
  for(const m of meadow.children)m.dispose?.();
@@ -1252,7 +1277,7 @@ function syncFurniture(){
  for(const mesh of meadow.children){
   for(let j=0;j<mesh.count;j++){
    mesh.getMatrixAt(j,tmp.matrix);const e=tmp.matrix.elements;
-   for(let i=0;i<54+s.orchard.length;i++)if(isPlaced(i)&&blocks(i,e[12],e[14])){
+   for(let i=0;i<90+s.orchard.length;i++)if(isPlaced(i)&&blocks(i,e[12],e[14])){
     mesh.setMatrixAt(j,new T.Matrix4().makeTranslation(0,-5,0));break
    }
   }
@@ -1262,7 +1287,7 @@ function syncFurniture(){
 const meadow=new T.Group();scene.add(meadow);
 
 
-syncFurniture();let prev=performance.now();
+for(let i=0;i<18;i++)if(i!==5)(i===0?duckPond:i<6?pens3D[i].g:i===6?festive:i===15?stallGroup:i===16?houseRoot:i===17?orchardTree:ornaments[i]).rotation.y=turnAngle(i);syncFurniture();let prev=performance.now();
 function tick(now){
  let idleDelta=Math.max(0,(now-prev)/1000),dt=Math.min(idleDelta,.12);prev=now;
  petTick(dt,now/1000);remoteTick(dt);drift(now);animateStock(now*.001);

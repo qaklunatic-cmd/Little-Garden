@@ -1,5 +1,24 @@
 # Little Garden · Nhật ký thay đổi
 
+## v2.0.3 · Vườn vuông
+
+### Mở đất và mua ruộng
+- Mua đất và chặt cây chỉ mở diện tích. Người chơi có thể để đất làm sân, đặt chuồng, trồng cây ăn quả hoặc mua ruộng riêng.
+- Vườn mới có hai luống 3×3. **Xây dựng → + Xây → Ruộng 3×3** hoặc **Mở vườn → Ruộng 3×3**. Chọn vị trí trên nền phẳng rồi xác nhận. Chỉ trừ 60 xu khi đặt thành công. Không mất xu khi hủy.
+- Một luống có 9 vị trí độc lập. Chạm từng vị trí để xới, gieo một hạt, tưới và thu hoạch. Có thể trồng xen 9 cây khác nhau về giống hoặc thời điểm gieo. Khi có bình đôi, giữ nửa giây để tưới các cây cần nước cùng luống.
+- Giới hạn 72 vị trí tính cả ô trong kho. Vườn cũ giữ số ô, vị trí, cây, đồng hồ và vật đang cất. Luống cũ giữ nhóm 6 ô để tránh ghi đè đồ đã sắp xếp. Luống mua thêm luôn gồm 9 ô, chỉ mua được nếu còn đủ 9 chỗ.
+
+### Sắp xếp
+- **Chọn** một ô để dời cả luống theo nhóm gốc. Chọn **Tách ô** nếu chỉ muốn dời một vị trí. **Nhóm** cho phép kéo khung qua tâm các ô thuộc nhiều luống. Nhóm chọn tạm thời không thay đổi nhóm tưới.
+- **R** hoặc **↻ 90°** xoay công trình hoặc nhóm ruộng. Enter xác nhận, Hủy trả đồ về chỗ cũ, Esc thoát. Dùng con lăn hoặc hai ngón để thu phóng.
+- **Cất kho** cất cả nhóm đã chọn. Khi đủ 9 ô cùng luống trong kho, chọn **Đặt cả luống** để ghép lại thành 3×3 miễn phí. Cây giữ nguyên thời điểm thu hoạch.
+- **↶** hoặc **Ctrl+Z** lùi từng nét đang vẽ, hoặc hoàn tác bố cục đã xác nhận trong phiên chơi (tối đa 24 bước). Giao dịch mua mới xóa lịch sử bố cục. Hoàn tác không hoàn xu hay tua ngược mùa vụ.
+
+### Mặt đất
+- Vẽ đường, hoa, cỏ, kênh, cầu hoặc nâng nền một bậc. Dùng Cỏ / Hạ để san phẳng. Muốn bắc cầu, vẽ kênh trước rồi đổi sang Cầu và tô lên phần nước cần đi qua. Bấm Lưu khi hoàn tất.
+- Nước chặn di chuyển. Game kiểm tra đường đến các điểm tương tác trước khi lưu. Dùng nền phẳng cho nhà và ruộng. Kênh trang trí không nuôi cá và không tự tưới.
+- Học từ cách tách chỉnh đồ và chỉnh địa hình của Fantasy Life i. Little Garden dùng cùng góc nhìn trên cao, cho phép trồng xen và dời miễn phí. Chưa có nội thất nhà, quản lý cư dân hay thời gian thi công.
+
 ## v2.0.2 · Góc yêu thương
 
 - Chạm chó hoặc mèo đang đi, nghỉ hay ngủ. Bé chờ nhân vật đến gần, nằm xuống và nhắm mắt. Khi được vuốt ve, bé cười, ửng má và vẫy đuôi, kèm trái tim.
