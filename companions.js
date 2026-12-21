@@ -1,49 +1,59 @@
 'use strict';
 const pets=[],animalCache=new Map();
-// Canonical local space: +Z looks forward, paws at Y=0. Blend leg, head and tail motion by height.
+// A separate scene per actor keeps bone transforms and clip clocks independent.
 async function loadCreature(key){
- if(!animalCache.has(key))animalCache.set(key,(async()=>{
-  const data=await b64bufAsync(window.stockFiles[key]);
-  const gltf=await new Promise((ok,no)=>new THREE.GLTFLoader().parse(data,'',ok,no));
-  let mesh;gltf.scene.updateMatrixWorld(true);gltf.scene.traverse(o=>{if(o.isMesh&&!mesh)mesh=o});
-  const geometry=mesh.geometry.clone();geometry.applyMatrix4(mesh.matrixWorld);
-  geometry.rotateY(-Math.PI/2);geometry.computeBoundingBox();
-  const box=geometry.boundingBox,c=box.getCenter(new THREE.Vector3()),dim=box.getSize(new THREE.Vector3());
-  geometry.translate(-c.x,-box.min.y,-c.z);
-  const factor=({duck:.87,pig:1.18,dog:.91,cat:.78,cow:1.5,sheep:1.28,chicken:.71})[key]/Math.max(dim.y,dim.z);
-  geometry.scale(factor,factor,factor);
-  const material=new THREE.MeshLambertMaterial({map:mesh.material.map,color:0xffffff,side:THREE.DoubleSide});
-  if(material.map){material.map.encoding=THREE.sRGBEncoding;material.map.needsUpdate=true}
-  return {geometry,material,h:dim.y*factor,l:dim.z*factor}
- })());
- const {geometry,material,h,l}=await animalCache.get(key);
- const m=new THREE.Mesh(geometry.clone(),material);m.castShadow=m.receiveShadow=true;
- const pos=m.geometry.attributes.position,base=pos.array.slice(),weights=new Float32Array(pos.count*4);
- const smooth=THREE.MathUtils.smoothstep;
- for(let i=0;i<pos.count;i++){
-  const x=pos.getX(i),y=pos.getY(i)/h,z=pos.getZ(i)/l;
-  weights[i*4]=(1-smooth(y,.09,.36))*Math.sign(x||1)*(z>0?1:-1);
-  weights[i*4+1]=smooth(z,.01,.225)*smooth(y,.22,.56);
-  weights[i*4+2]=(1-smooth(z,-.41,-.28))*smooth(y,.22,.39);
-  weights[i*4+3]=smooth(y,0,.37)
+ if(!animalCache.has(key))animalCache.set(key,b64bufAsync(window.stockFiles[key]));
+ const bytes=await animalCache.get(key);
+ const {scene:rig,animations}=await new Promise((ok,no)=>new THREE.GLTFLoader().parse(bytes,'',ok,no));
+ let mesh;rig.traverse(o=>{if(o.isSkinnedMesh)mesh=o});
+ if(!mesh)throw Error('Missing rig: '+key);
+ const geometry=mesh.geometry;
+ geometry.computeBoundingBox();
+ const dim=geometry.boundingBox.getSize(new THREE.Vector3());
+ const factor=({duck:.87,pig:1.18,dog:.91,cat:.78,cow:1.5,sheep:1.28,chicken:.71})[key]/Math.max(dim.y,dim.x);
+ const m=new THREE.Group();m.rotation.y=-Math.PI/2;m.scale.setScalar(factor);m.add(rig);
+ mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;
+ mesh.material=new THREE.MeshLambertMaterial({map:mesh.material.map,side:THREE.DoubleSide});
+ mesh.material.skinning=true;
+ const mixer=new THREE.AnimationMixer(rig),actions={};
+ for(const clip of animations){
+  const a=actions[clip.name]=mixer.clipAction(clip);
+  if(['rest','wake','jump'].includes(clip.name)){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true}
  }
- return {m,pos,base,weights,h,l,key}
-}
-function skinMotion(skin,time,walk,bite,sleep,happy=0){
- const {pos,base,weights,h,l,key}=skin;
- const step=Math.sin(time*9)*walk*(1-sleep),tail=Math.sin(time*(happy>.25?14:6))*(.055+happy*.095)*(1-sleep+happy*.68);
- const nod=bite*.64+sleep*.19+.04*Math.sin(time*2.7)+happy*.062*Math.cos(time*6);
- const cs=Math.cos(nod),sn=Math.sin(nod),breath=.015*Math.sin(time*3);
- for(let i=0;i<pos.count;i++){
-  const j=i*3,k=i*4,x=base[j],y=base[j+1],z=base[j+2],leg=step*weights[k],head=weights[k+1];
-  const a=y-h*.43,b=z-l*.04;
-  const Y=y+(a*(cs-1)-b*sn)*head+Math.max(0,leg)*h*.085;
-  const Z=z+(a*sn+b*(cs-1))*head+leg*l*.125;
-  pos.setXYZ(i,x+weights[k+2]*l*tail+head*h*.034*Math.sin(time*2),
-    Math.max(.002,Y*(1+breath)-sleep*h*.224*THREE.MathUtils.smoothstep(y/h,0,.31)),Z+sleep*Math.max(0,1-y/(h*.32))*l*(z>0?.18:-.09))
+ // Keep the resting body and legs in place while the happy head and tail play.
+ if(key==='dog'||key==='cat'){
+  const happy=animations.find(c=>c.name==='happy');
+  const tracks=happy.tracks.filter(t=>/Head|Tail/.test(t.name));
+  if(tracks.length)actions.pat=mixer.clipAction(new THREE.AnimationClip('pat',happy.duration,tracks));
  }
- pos.needsUpdate=true
+ m.updateMatrixWorld(true);
+ const base=geometry.attributes.position.array.slice();
+ for(let j=0;j<base.length;j+=3){
+  const x=base[j];base[j]=-base[j+2]*factor;base[j+1]*=factor;base[j+2]=x*factor
+ }
+ return {m,mesh,base,h:dim.y*factor,l:dim.x*factor,key,mixer,actions}
 }
+function playAnimal(skin,next,dt,joy=0){
+ const {actions,mixer}=skin;
+ if(!actions[next])next='idle';
+ if(next!==skin.state){
+  const a=actions[next];a.reset().play();
+  if(!skin.state)a.weight=1;else a.weight=0;
+  skin.state=next
+ }
+ for(const [name,a] of Object.entries(actions)){
+  if(!a.isScheduled()||name==='pat')continue;
+  const goal=+(name===next);
+  a.weight=THREE.MathUtils.damp(a.weight,goal,9,dt);
+  if(!goal&&a.weight<.001)a.stop()
+ }
+ if(actions.pat&&joy>.001){
+  const a=actions.pat;if(!a.isScheduled())a.reset().play();
+  a.weight=joy*1.8
+ }else if(actions.pat?.isScheduled())actions.pat.stop()
+ mixer.update(dt)
+}
+
 async function dressAnimal(a,i){
  try{
   const skin=await loadCreature(({0:'duck',2:'pig',1:'chicken',3:'cow',4:'sheep'})[i]);
@@ -68,33 +78,37 @@ async function spawnPet(key,x,z){
  const skin=await loadCreature(key),g=new T.Group();g.add(skin.m);scene.add(g);g.position.set(x,.03,z);
  const el=document.createElement('span');el.className='petMood';document.body.append(el);
  const nap=key==='cat';
- pets.push({...facialPose(skin.m,skin.base,skin.h,skin.l,key),skin,g,el,key,nap,until:performance.now()/1000+(nap?25:3),sleep:+nap,happy:0})
+ pets.push({...facialPose(skin.mesh,skin.base,skin.h,skin.l,key),skin,g,el,key,nap,until:performance.now()/1000+(nap?19:28),sleep:+nap,happy:0})
 }
 function petTick(dt,t){
  for(const p of pets){
   const v=p.g.position;
   if(!passable(v.x,v.z)||floorAt(v.x,v.z)>.1){if(p===petting||p===waitingPet)cancelTrip();v.set(0,.03,2.9);p.goal=null}
   if(p!==petting&&p!==waitingPet&&t>p.until){
-   p.nap=!p.nap;p.until=t+(p.nap?18:27);p.goal=null
+   p.nap=!p.nap;p.until=t+(p.nap?15:25);p.goal=null;p.rest=t+(p.nap?0:1.6);p.modeTime=0
   }
-  if(p!==waitingPet&&!p.nap&&!p.goal&&t>(p.rest||0)){p.goal=petDestination(p);p.rest=t+1}
+  if(p!==waitingPet&&!p.nap&&!p.goal&&t>(p.rest||0)){p.goal=petDestination(p);p.rest=t+1;p.run=(p.trips=(p.trips||0)+1)%2===0;p.hop=p.run&&p.goal?.distanceTo(v)>1.5?-.32:null;p.speed=0}
   const walk=p.goal?1:0;
   if(walk){
    const d=p.goal.clone().sub(v),a=Math.atan2(d.x,d.z)-p.g.rotation.y;
    p.g.rotation.y+=Math.atan2(Math.sin(a),Math.cos(a))*Math.min(1,dt*7);
-   const next=v.clone().addScaledVector(d.normalize(),dt*.74);
+   p.speed=T.MathUtils.damp(p.speed,Math.min(p.run?1.62:.74,d.length()*4)*Math.max(.12,Math.cos(a)),9,dt);const step=Math.min(d.length(),dt*p.speed);const next=v.clone().addScaledVector(d.normalize(),step);
    if(!passable(next.x,next.z)||floorAt(next.x,next.z)>.1||v.distanceTo(p.goal)<.08){
     p.goal=null;p.rest=t+1.5
    }else v.copy(next)
   }
   p.sleep=T.MathUtils.damp(p.sleep,+p.nap,3.6,dt);
   const happy=p.joy.value=T.MathUtils.damp(p.joy.value,+(p===petting),5,dt);
-  p.blink.value=T.MathUtils.smoothstep(p.sleep,.23,.7);
+  p.blink.value=T.MathUtils.smoothstep(p.sleep,.40,.95);
   if(p===petting||p===waitingPet){
    const a=Math.atan2(farmer.position.x-v.x,farmer.position.z-v.z)-p.g.rotation.y;
    p.g.rotation.y+=Math.atan2(Math.sin(a),Math.cos(a))*Math.min(1,dt*6)
   }
-  skinMotion(p.skin,t,walk,0,p.sleep,happy);
+  p.modeTime=(p.modeTime||0)+dt;
+  if(p.wasNap!==p.nap){p.waking=p.wasNap===true&&!p.nap;p.modeTime=0;p.wasNap=p.nap}
+  if(p.hop!=null){p.hop+=dt;if(p.hop>=.72||!walk)p.hop=null}
+  const clip=p.nap?(p.modeTime<1.9?'rest':p.modeTime<5?'relax':'sleep'):walk?(p.hop!=null&&p.hop>=0?'jump':p.run?'run':'walk'):p.waking&&p.modeTime<1.45&&p.rest>t?'wake':p.trips&&p.trips%4===0&&p.rest>t?'happy':'idle';
+  playAnimal(p.skin,clip,dt,p===petting?happy:clip==='idle'&&p.trips%4===0?.6:0);
   p.g.rotation.z=p.sleep*.046+happy*.065*Math.sin(t*9);
   const emote=happy>.3?'💕':p.nap?'💤':walk?'':'♪';
   p.el.hidden=!emote||!!placement;
@@ -157,4 +171,5 @@ function facialPose(m,base,h,l,key){
  };
  return {blink,joy}
 }
+
 

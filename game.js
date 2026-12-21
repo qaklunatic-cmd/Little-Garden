@@ -102,9 +102,9 @@ function hint(i=-1){
 let gathering=null;
 function beginHarvest(i,p,b=null){
  if(gathering||!CH)return note('Đợi nhân vật sẵn sàng');
- const clip=b&&b.kind!=='harvest'?b.kind:i>=90?'pick_fruit_high':harvestClip(p.k),track=CH.clips[clip];
+ const clip=b&&b.kind!=='harvest'?b.kind:i>=108?'pick_fruit_high':harvestClip(p.k),track=CH.clips[clip];
  if(!track){if(b)endJob();return note('Thiếu động tác '+clip)}
- const v=i>=90?groves.get(i).position:soil[i].position;
+ const v=i>=108?groves.get(i).position:soil[i].position;
  farmer.rotation.y=Math.atan2(v.x-farmer.position.x,v.z-farmer.position.z);
  action=null;cancelTrip(!!b);velocity.set(0,0);
  gathering={i,p};until=Infinity;
@@ -116,7 +116,7 @@ function beginHarvest(i,p,b=null){
   if(e.action!==track.a)return;
   actor.mixer.removeEventListener('finished',done);
   gathering=null;until=0;
-  if(b&&b.kind!=='harvest')finishCell(i,b);else if(i>=90)receiveFruit(i,p);else if(s.plots[i]===p&&ripe(p)){
+  if(b&&b.kind!=='harvest')finishCell(i,b);else if(i>=108)receiveFruit(i,p);else if(s.plots[i]===p&&ripe(p)){
    const n=s.gear[2]?2:1;
    if(b)b.done++;s.bag[p.k]+=n;s.plots[i]=null;s.tilled[i]=false;
    note('+'+n+' '+crops[p.k][1]+' vào kho');ping(850);refresh();ui()

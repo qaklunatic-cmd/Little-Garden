@@ -401,7 +401,7 @@ for(let i=7;i<=14;i++){
  shape(cone,0x285546,0,2.29,0,.72,.36,.72)
  }else if(i===12){
  g.rotation.y=Math.PI;for(let b of [-1,1]){
- box(wood,b*.61,.27,0,.1,.54,.53);box(wood,b*.61,.72,-.24,.09,.61,.09);
+ box(wood,b*.61,.27,0,.1,.54,.53);box(wood,b*.61,.72,-.29,.09,.61,.09);
  box(oat,0,.51,b*.14,1.64,.09,.255);box(oat,0,.835+b*.11,-.24,1.64,.19,.09)
  }
  }else{
@@ -670,7 +670,7 @@ function animateStock(time){
   a.rotation.z=water?.08*Math.cos(u*4):.045*step*speed;
   neck.rotation.x=.065*Math.sin(u*4)+bite*(bird?1.33:i?.78:1.14);
   neck.rotation.y=.18*Math.sin(u*2)*(1-k);
-  if(a.userData.skin)skinMotion(a.userData.skin,time+j,speed,bite,0);
+  if(a.userData.skin)playAnimal(a.userData.skin,k>.38?'eat':water?'swim':speed>.12?'walk':'idle',dt);
   legs.forEach((leg,n)=>leg.rotation.x=step*speed*(bird?.61:.38)*((bird?n:n===0||n===3)?1:-1))
  }
 }
@@ -858,7 +858,7 @@ function passable(x,z){
  if(z>3.93&&(!s.land||x<(s.land>=2?-8.32:-4.31)||x>(s.land===4?8.32:s.land===3?4.3:.73)))return false;
  
  
- for(let i=90;i<90+s.orchard.length;i++)if(isPlaced(i)&&blocks(i,x,z))return false;
+ for(let i=108;i<108+s.orchard.length;i++)if(isPlaced(i)&&blocks(i,x,z))return false;
  for(let i=0;i<18;i++)if(isPlaced(i)&&blocks(i,x,z))return false;
  return !timber.some(t=>t.g.visible&&Math.hypot(x-t.g.position.x,z-t.g.position.z)<.45)
 }
@@ -889,6 +889,7 @@ function movePlayer(dt,now){
  if(fieldJob&&Math.hypot(x,z)>.01)cancelTrip();
  if(gathering||placement||modal.open||cutting){velocity.set(0,0);return false}
  let mag=Math.hypot(x,z),run=keys.has('shift')||Math.hypot(stick.x,stick.y)>.96;
+ if(sitting){velocity.set(0,0);return false}
  if(mag>.01||airborne){followPlayer();cancelTrip();action=null;until=0}
  const speed=(run?3.8:1.8)/Math.max(1,mag),sn=Math.sin(view.yaw),cs=Math.cos(view.yaw);
  velocity.lerp(new T.Vector2((cs*x-sn*z)*speed,(-sn*x-cs*z)*speed),Math.min(1,dt*14));
@@ -936,6 +937,7 @@ addEventListener('keydown',e=>{
  if(modal.open||e.ctrlKey||e.altKey||e.metaKey)return;
  if([' ','arrowleft','arrowright','arrowdown','arrowup'].includes(k))e.preventDefault();
  keys.add(k);if(e.repeat)return;
+ if(k==='h'||k==='escape'&&document.body.classList.contains('scenic'))return toggleScenic();
  if(k==='q'||k==='r')view.yawT+=(k==='q'?1:-1)*Math.PI/4;
  if(k===' ')jump();
  if((k==='e'||k==='f'||k==='enter')&&!cutting)interact();
@@ -952,6 +954,7 @@ function steer(e){
 pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);steer(e)};
 pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId))steer(e)};
 pad.onlostpointercapture=()=>{stick.x=stick.y=0;pad.firstElementChild.style.transform=''};
+function toggleScenic(){if(placement||modal.open)return;document.body.classList.toggle('scenic');$('hideHud').blur();stick.x=stick.y=0}
 let drag=null,hold,pinch=null;
 const touches=new Map();
 canvas.oncontextmenu=e=>e.preventDefault();
@@ -961,7 +964,7 @@ canvas.onpointerdown=e=>{
  if(touches.size>1){clearTimeout(hold);drag=null;pinch=gap();return}
  const i=pick(e);
  drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:view.yawT,pitch:view.pitchT,i,used:e.button!==0};
- if(!visiting&&i>=0&&!drag.used)hold=setTimeout(()=>{if(drag&&!drag.moved&&!cutting){drag.used=true;fieldMenu(i)}},500)
+ if(!document.body.classList.contains("scenic")&&!visiting&&i>=0&&!drag.used)hold=setTimeout(()=>{if(drag&&!drag.moved&&!cutting){drag.used=true;fieldMenu(i)}},500)
 };
 function gap(){let [a,b]=touches.values();return Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]))}
 canvas.onpointermove=e=>{
@@ -980,7 +983,8 @@ canvas.onpointerup=e=>{
  touches.delete(e.pointerId);
  if(!drag||drag.id!==e.pointerId)return;
  let d=drag;drag=null;clearTimeout(hold);
- if(d.used||d.moved||cutting)return;
+ if(d.used||d.moved)return;
+ if(document.body.classList.contains("scenic"))return toggleScenic();if(cutting)return;
  const fn=scenePick(e);if(fn)fn()
 };
 
@@ -1136,9 +1140,9 @@ function standUp(){if(sitting&&view.follow)view.distT=10;document.body.classList
 function sitDown(){
  if(sitting)return standUp();
  const [x,z]=site(12);
- travel(...localSite(12,0,-.82),()=>{
-  sitting=true;document.body.classList.add('seated');farmer.rotation.y=Math.PI+turnAngle(12);idleTime=0;until=0;
-  $('stand').hidden=false;view.yawT=Math.PI+.36;view.pitchT=.39;view.distT=5.15;
+ travel(...localSite(12,0,.82),()=>{
+  sitting=true;document.body.classList.add('seated');farmer.rotation.y=turnAngle(12);const [sx,sz]=localSite(12,0,.82);farmer.position.set(sx,0,sz);velocity.set(0,0);idleTime=0;until=0;
+  $('stand').hidden=false;view.yawT=view.yaw+Math.atan2(Math.sin(turnAngle(12)+.36-view.yaw),Math.cos(turnAngle(12)+.36-view.yaw));view.pitchT=.39;view.distT=5.15;
   if(CH)playBase(CH,'idle',.2)
  },'Ghế gỗ')
 }
@@ -1151,10 +1155,12 @@ function poseSeat(c,amount,time){
   root.position.set(0,(.441+.009*Math.sin(time*2))*t,-.54*t);
   root.rotation.x=-.11*t;return
  }
+ const saved=[];
+ c.restoreSeat=()=>{for(const [bone,q] of saved)bone.quaternion.copy(q)};
  const pos=o=>root.parent.worldToLocal(o.getWorldPosition(new T.Vector3()));
  function aim(name,end,x,y,z){
   const from=b[name],to=b[end];if(!from||!to)return;
-  const a=pos(from),d=pos(to).sub(a).normalize(),goal=new T.Vector3(x,y,z).normalize();
+  saved.push([from,from.quaternion.clone()]);const a=pos(from),d=pos(to).sub(a).normalize(),goal=new T.Vector3(x,y,z).normalize();
   const frame=root.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(from.parent.getWorldQuaternion(new T.Quaternion())).invert();
   const q=new T.Quaternion().setFromUnitVectors(d.applyQuaternion(frame),goal.applyQuaternion(frame));
   from.quaternion.premultiply(new T.Quaternion().slerp(q,t))
@@ -1167,7 +1173,7 @@ function poseSeat(c,amount,time){
   aim(side+'ForeArm',side+'Hand',-sign*.25,-.53,.88);
  }
  const hip=pos(b.Hips);
- root.position.y=(.56-hip.y)*t;root.position.z=(-.61-hip.z)*t
+ root.position.set(-hip.x*t,(.56-hip.y)*t,(-.64-hip.z)*t)
 }
 // Sparse terrain overrides on a 0.75 m grid. Paths, grass and flowers are paintable.
 const terrainLayer=new T.Group();scene.add(terrainLayer);
@@ -1230,7 +1236,7 @@ function brushCell(v){
  const kind=placement.paint;
  if(['water','bridge','hill'].includes(kind)){
   if(Math.abs(x)<.75&&z>=1||Math.hypot(x-farmer.position.x,z-farmer.position.z)<.7)return;
-  for(let i=0;i<90+s.orchard.length;i++)if(isPlaced(i)){
+  for(let i=0;i<108+s.orchard.length;i++)if(isPlaced(i)){
    const [a,b]=site(i),[w,h]=sizeOf(i);
    if(Math.abs(x-a)<w+.37&&Math.abs(z-b)<h+.37)return
   }
@@ -1243,7 +1249,7 @@ function plotOrigin(i){
  const [x,z]=beds[bedOf(i)],row=i<12?Math.floor(i/4):Math.floor(i%6/2);
  return [x+(i%2-.5)*1.55,z+1.55*(row-1)]
 }
-function turnAngle(i){return (s.turns[i]||0)*Math.PI/2}
+function turnAngle(i){return (s.turns[i]||0)*Math.PI/2+(i===12?Math.PI:0)}
 function localSite(i,x,z){let a=turnAngle(i),[u,v]=site(i);return [u+x*Math.cos(a)+z*Math.sin(a),v+z*Math.cos(a)-x*Math.sin(a)]}
 function syncHouse(){
  for(const [n,dx,dz] of [[7,1,.25],[8,-2,-.39]]){
@@ -1277,7 +1283,7 @@ function syncFurniture(){
  for(const mesh of meadow.children){
   for(let j=0;j<mesh.count;j++){
    mesh.getMatrixAt(j,tmp.matrix);const e=tmp.matrix.elements;
-   for(let i=0;i<90+s.orchard.length;i++)if(isPlaced(i)&&blocks(i,e[12],e[14])){
+   for(let i=0;i<108+s.orchard.length;i++)if(isPlaced(i)&&blocks(i,e[12],e[14])){
     mesh.setMatrixAt(j,new T.Matrix4().makeTranslation(0,-5,0));break
    }
   }
@@ -1324,10 +1330,10 @@ function tick(now){
  }
  }else if(now>until&&CH){idleTime+=idleDelta;playBase(CH,!sitting&&idleTime>20&&CH.clips.dance?'dance':'idle',.4);}
  }level+=(floorAt(farmer.position.x,farmer.position.z)-level)*Math.min(1,dt*15);
- farmer.position.y=level+airborne;
+ farmer.position.y=(1-seatBlend)*level+airborne;
  windTime.value=now*.001;
  xmasLights.forEach((l,i)=>l.scale.setScalar(.093+.023*Math.sin(now*.003+i*2.1)));
- if(CH){CH.mixer.update(dt);CH.updateHands?.(dt);poseSeat(CH,seatBlend,now*.001)}updateCamera(dt);
+ if(CH){if(CH.restoreSeat){CH.restoreSeat();CH.restoreSeat=null}CH.mixer.update(dt);CH.updateHands?.(dt);poseSeat(CH,seatBlend,now*.001)}updateCamera(dt);
  if(rain.visible){for(let i=1;i<points.length;i+=3){points[i]-=dt*8;if(points[i]<0)points[i]+=11}particles.attributes.position.needsUpdate=true}
  plants.forEach((p,i)=>{if(p)p.rotation.z=.032*Math.sin(now*.002+i)});
  skyTick(dt,now);r.render(scene,cam);requestAnimationFrame(tick)

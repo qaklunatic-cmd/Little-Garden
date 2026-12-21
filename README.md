@@ -1,6 +1,15 @@
-# Little Garden v2.0.4 · Chăm cả luống
+# Little Garden v2.0.5 · Nhịp sống trong vườn
 
 [Chơi ngay](https://little-garden-fc90e.web.app/) trên trình duyệt hỗ trợ WebGL. Không cần đăng nhập. Mỗi địa chỉ và hồ sơ trình duyệt giữ vườn riêng. Bản web không tự chuyển tiến độ từ tệp trên máy. Nếu đã chơi 1.5, mở đúng đường dẫn cũ và đóng tab cũ trước khi cập nhật.
+
+## v2.0.5 · Nhịp sống trong vườn
+
+- Cả bảy loài dùng bộ xương và clip GLB trực tiếp trong game. Mỗi cá thể có bộ phát riêng. Chó mèo đi dạo, chạy, nhảy, nằm xuống, nghỉ, ngủ và thức dậy. Khi vuốt ve, chuyển động đầu và đuôi từ happy được phối với tư thế nằm. Biểu cảm mắt và má vẫn dùng shader.
+- Thêm clip jump cho chó và mèo. Để xem riêng, mở [trình xem](Model%203D/Xem-animation.html).
+- Khi chủ vườn mở bản lưu cũ, mỗi luống 6 ô thành 3×3 miễn phí. Giữ cây, trạng thái xới, thời điểm chín và các ô trong kho. Ba vị trí mới là đất trống. Luống đã mua theo dạng 3×3 giữ nguyên. Luống cũ có thể dịch tới chỗ trống gần nhất. Nếu thiếu đất phẳng, tìm luống trong **Kho đồ**. Sức chứa tăng lên 90 vị trí để đủ chỗ cho cả những vườn cũ đã mua thêm ruộng.
+- Đồng bộ hướng ghế, nhân vật và camera kể cả sau khi xoay. Cố định vị trí ngồi và loại bỏ chuyển động tích lũy của các khớp.
+- Bấm biểu tượng mắt hoặc **H** để ẩn giao diện. Vẫn kéo xoay và thu phóng được. Chạm một lần lên cảnh, nhấn **H** hoặc **Esc** để hiện lại. Số phiên bản nằm dưới tên game.
+- Khi chuyển thiết bị, cập nhật các tab lên cùng phiên bản trước khi đồng bộ.
 
 ## v2.0.4 · Chăm cả luống
 

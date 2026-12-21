@@ -13,9 +13,9 @@ s.feed??=2;s.shipments??=0;s.contract??=0;
 const meal=[1,3,4,7,2,3,4];
 s.layout??={};
 const origins=[[6.56,0],...Array.from({length:5},(_,i)=>[(i-2)*3.22,-11.24]),[-6.65,0],[-7.82,-3.3],[5.47,-3.25],[-4.58,3.56],[4.52,3.56],[8.1,-8.8],[-6,-8.55],[-7.55,-8.55],[-4.45,-8.55],[3.25,-4.35],[-4,-5.69],[6.76,-4.6]];
-const site=i=>s.layout[i]||(i>=90?[((i-90)%5-2)*3,-15]:i>=18?plotOrigin(i-18):origins[i]),isPlaced=i=>s.packed.includes(i)?false:i>=90?i-90<s.orchard.length:i>=18?i-18<s.plots.length:i===5?false:i<6?s.pens[i].built:i!==6||!s.stored;
+const site=i=>s.layout[i]||(i>=108?[((i-108)%5-2)*3,-15]:i>=18?plotOrigin(i-18):origins[i]),isPlaced=i=>s.packed.includes(i)?false:i>=108?i-108<s.orchard.length:i>=18?i-18<s.plots.length:i===5?false:i<6?s.pens[i].built:i!==6||!s.stored;
 const sizeOf=i=>{const wh=baseSize(i);return i<18&&s.turns[i]%2?wh.reverse():wh};
-const baseSize=i=>i>=90?[1.06,1.06]:i>=18+s.legacy?[.598,.598]:i>=18?[.745,.745]:i===17?[.65,.65]:i===16?[3.45,2.17]:i===15?[1.72,1.07]:i===0?[2.12,2.29]:i===5?[1.6,1.6]:i<6?[1.45,1.52]:i===6?[1.59,1.59]:i<12?[.29,.29]:i===12?[.83,.33]:[.6,.3];
+const baseSize=i=>i>=108?[1.06,1.06]:i>=18+s.legacy?[.598,.598]:i>=18?[.745,.745]:i===17?[.65,.65]:i===16?[3.45,2.17]:i===15?[1.72,1.07]:i===0?[2.12,2.29]:i===5?[1.6,1.6]:i<6?[1.45,1.52]:i===6?[1.59,1.59]:i<12?[.29,.29]:i===12?[.83,.33]:[.6,.3];
 const siteDistance=i=>Math.hypot(farmer.position.x-site(i)[0],farmer.position.z-site(i)[1]);
 function blocks(i,x,z){
  let [a,b]=site(i),[w,h]=sizeOf(i);
@@ -102,4 +102,49 @@ function drawOrders(){
  $('herd').textContent='Chăn nuôi'+(herdTypes.some((_,j)=>ripePen(j))?' •':'');
  $('feedCount').textContent=s.feed+' cám'
 }
+// Upgrade each six-cell bed once, preserving crop objects, stored flags and newer 3x3 beds.
+function expandOldFields(){
+ const L=s.legacy;if(!L||visiting)return;
+ const old=s.plots,tilled=s.tilled,packed=s.packed,layout=s.layout;
+ const next={...layout},out=[],flags=[],stored=packed.filter(i=>i<18||i>=108);
+ const taken=[];
+ for(let i=0;i<108+s.orchard.length;i++)if(isPlaced(i)&&(i<18||i>=18+L)){
+  taken.push([...site(i),...sizeOf(i)])
+ }
+ const land=clearedLand();
+ function clear(x,z){
+  if(Math.abs(x)>6.86||z< -17.08||z>6.94)return false;
+  if(z>2.23&&(!land||x<(land>=2?-6.8:-2.5)||x>(land===4?6.8:land===3?2.5:-1.07)))return false;
+  if(Math.abs(x)<2.25&&z>-.7&&z<5.55)return false;
+  if(taken.some(([u,v,w,h])=>Math.abs(x-u)<1.799+w&&Math.abs(z-v)<1.799+h))return false;
+  for(let u=Math.ceil((x-2.17)/.75);u<=(x+2.17)/.75;u++)for(let v=Math.ceil((z-2.17)/.75);v<=(z+2.17)/.75;v++)
+   if(['water','bridge','hill'].includes(s.ground[u+','+v]))return false;
+  return true
+ }
+ function put(j,pos,hide){
+  const n=18+out.length;out.push(old[j]??null);flags.push(!!tilled[j]);next[n]=pos;if(hide)stored.push(n)
+ }
+ for(let b=0;b<L/6;b++){
+  const ids=Array.from({length:6},(_,k)=>b<2?b*2+Math.floor(k/2)*4+k%2:b*6+k);
+  const def=b<2?[b?2.5:-2.5,0]:zones[b-2].slice(2,4);
+  const pts=ids.map(j=>layout[j+18]).filter(Boolean);
+  const [cx,cz]=pts.length?[0,1].map(k=>pts.reduce((a,p)=>a+p[k],0)/pts.length):def;
+  const hidden=ids.every(j=>packed.includes(j+18));
+  let best=Infinity,at=def;
+  for(let z=-17;z<=6.9;z+=.25)for(let x=-6.75;x<=6.75;x+=.25){
+   const cost=(x-cx)**2+(z-cz)**2;
+   if(cost<best&&clear(x,z)){best=cost;at=[x,z]}
+  }
+  if(!hidden&&isFinite(best))taken.push([...at,1.8,1.8]);
+  for(let k=0;k<9;k++){
+   const j=k%3===2?-1:ids[Math.floor(k/3)*2+k%3];
+   put(j,[at[0]+(k%3-1)*1.2,at[1]+(Math.floor(k/3)-1)*1.2],hidden||!isFinite(best)||j>=0&&packed.includes(j+18))
+  }
+ }
+ for(let i=L;i<old.length;i++)put(i,layout[18+i],packed.includes(i+18));
+ Object.assign(s,{legacy:0,layout:next,plots:out,tilled:flags,packed:stored})
+}
+expandOldFields();
+
+
 ui()

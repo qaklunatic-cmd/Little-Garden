@@ -30,22 +30,23 @@ for(const name of ['dog','cat','pig','cow','sheep','duck','chicken']){
  });
  j.skins=[{name:name+'_Rig',inverseBindMatrices:add(bind,16),joints:[1,2,3,4,5,6,7],skeleton:1}];
  j.animations=[];
- for(const [clip,dur] of Object.entries({idle:3.2,walk:1,run:.62,rest:2,relax:4,happy:1.5,eat:2.1,sleep:4,wake:1.5,...(name==='duck'?{swim:2}:{})})){
+ for(const [clip,dur] of Object.entries({idle:3.2,walk:1,run:.62,rest:2,relax:4,happy:1.5,eat:2.1,sleep:4,wake:1.5,...(['cat','dog'].includes(name)?{jump:.72}:{}),...(name==='duck'?{swim:2}:{})})){
   const frames=Array.from({length:33},(_,i)=>i/32),input=add(frames.map(u=>u*dur),1);
   const anim={name:clip,samplers:[],channels:[]};
-  const run=clip==='run',walk=run||clip==='walk',joy=clip==='happy',eat=clip==='eat',swim=clip==='swim';
+  const jump=clip==='jump',run=clip==='run',walk=run||clip==='walk',joy=clip==='happy',eat=clip==='eat',swim=clip==='swim';
   pivots.forEach(([x,y,z],i)=>{
    const xyz=[],rot=[];
    for(const u of frames){
     const t=u*Math.PI*2,d=clip==='rest'?smooth(.04,.95,u):clip==='wake'?1-smooth(.05,.96,u):+['relax','sleep'].includes(clip);
+    const flight=jump?Math.max(0,1-((u-.5)/.38)**2):0;
     const stride=Math.sin(t+(run?(i>=5?Math.PI:0)+.43*(i%2):[3,6].includes(i)?Math.PI:0));
-    if(!i)xyz.push(0,h*(-.193*d+(joy?.085:walk?run?.061:.028:.009)*(1-Math.cos((joy?3:walk?2:1)*t))),0);
+    if(!i)xyz.push(0,h*(.39*flight-.193*d+(joy?.085:walk?run?.061:.028:.009)*(1-Math.cos((joy?3:walk?2:1)*t))),0);
     else if(i<3)xyz.push(x,y,z);
-    else xyz.push(x+d*l*(i<5?.05:-.025),y+h*(.11*d+(walk?.092*Math.max(0,stride):swim?.04*stride:0)),z);
-    const angle=i===0?(walk?.038*Math.sin(t*2):joy?.065*Math.sin(3*t):-.045*d):
+    else xyz.push(x+d*l*(i<5?.05:-.025),y+h*(.09*flight+.11*d+(walk?.092*Math.max(0,stride):swim?.04*stride:0)),z);
+    const angle=i===0?(jump?.14*Math.sin(t):walk?.038*Math.sin(t*2):joy?.065*Math.sin(3*t):-.045*d):
     i===1?-.24*d+(eat?-.52*(1-Math.cos(t*3))*.5:joy?.165*Math.sin(3*t):clip==='relax'?.11*Math.sin(t):.042*Math.sin(t)):
     i===2?(joy?.62:walk?.32:.165)*(1-.75*d)*Math.sin((joy?5:walk?2:1)*t):
-    (walk?(run?.62:.405)*stride:swim?.4*stride:0)+d*(i<5?.87:-.78);
+    (jump?flight*(i<5?-.6:.61):walk?(run?.62:.405)*stride:swim?.4*stride:0)+d*(i<5?.87:-.78);
     const s=Math.sin(angle/2),c=Math.cos(angle/2);
     rot.push(0,i===2?s:0,i===2?0:s,c)
    }

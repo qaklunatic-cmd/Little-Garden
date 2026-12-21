@@ -1,6 +1,6 @@
 'use strict';
-const furnishingNames=[...types.map(t=>t[0]+' '+t[1]),'🎄 Thông Noel',...Array.from({length:5},(_,j)=>'🏮 Đèn vườn '+(j+1)),'🪑 Ghế gỗ','🌺 Bồn hoa hồng','🪻 Bồn hoa tím','⛱ Quầy nông sản','🏡 Nhà vườn','🌳 Cây bóng mát',...Array.from({length:72},(_,i)=>'Ô ruộng '+(i+1))];
-const objectAt=i=>i>=90?groves.get(i):i>=18?plotGroups[i-18]:i===17?orchardTree:i===16?houseRoot:i===15?stallGroup:i===0?duckPond:i<6?pens3D[i].g:i===6?festive:ornaments[i];
+const furnishingNames=[...types.map(t=>t[0]+' '+t[1]),'🎄 Thông Noel',...Array.from({length:5},(_,j)=>'🏮 Đèn vườn '+(j+1)),'🪑 Ghế gỗ','🌺 Bồn hoa hồng','🪻 Bồn hoa tím','⛱ Quầy nông sản','🏡 Nhà vườn','🌳 Cây bóng mát',...Array.from({length:90},(_,i)=>'Ô ruộng '+(i+1))];
+const objectAt=i=>i>=108?groves.get(i):i>=18?plotGroups[i-18]:i===17?orchardTree:i===16?houseRoot:i===15?stallGroup:i===0?duckPond:i<6?pens3D[i].g:i===6?festive:ornaments[i];
 function layoutMenu(){if(!gathering&&!placement)chooseFurniture()}
 function editorTool(tool){
  if(placement?.paint){
@@ -50,9 +50,9 @@ function locationError(i,x,z){
  for(let u=Math.ceil((x-w-.37)/.75);u<=(x+w+.37)/.75;u++)for(let v=Math.ceil((z-h-.37)/.75);v<=(z+h+.37)/.75;v++)
   if(['bridge','water','hill'].includes(s.ground[u+','+v]))return 'Cần nền phẳng · Tô cỏ trước';
  if(!withinGarden(x,z,w,h))return 'Cần đất đã mở';
- if((i<18||i>=90)&&(over(0,1.85,.42,1.37)||over(farmer.position.x,farmer.position.z,.27,.27)))return 'Chừa chỗ đứng và lối vào';
- if((i<18||i>=90)&&over(0,3.25,8.5,.24))return 'Chừa lối mở vườn';
- for(let j=0;j<90+s.orchard.length;j++)if(i!==j&&!placement?.cells?.some(c=>c[0]===j)&&isPlaced(j)&&over(...site(j),...sizeOf(j)))return 'Vướng '+furnishingNames[j];
+ if((i<18||i>=108)&&(over(0,1.85,.42,1.37)||over(farmer.position.x,farmer.position.z,.27,.27)))return 'Chừa chỗ đứng và lối vào';
+ if((i<18||i>=108)&&over(0,3.25,8.5,.24))return 'Chừa lối mở vườn';
+ for(let j=0;j<108+s.orchard.length;j++)if(i!==j&&!placement?.cells?.some(c=>c[0]===j)&&isPlaced(j)&&over(...site(j),...sizeOf(j)))return 'Vướng '+furnishingNames[j];
  return ''
 }
 function previewAt(x,z){
@@ -64,7 +64,7 @@ function previewAt(x,z){
 function previewOne(x,z){
  const p=placement,{i}=p,g=objectAt(i);
  p.x=x;p.z=z;g.position.set(x,0,z);
- if(i>=18&&i<90){soil[i-18].position.set(x,.15,z);plants[i-18]?.position.set(x,.27,z)}
+ if(i>=18&&i<108){soil[i-18].position.set(x,.15,z);plants[i-18]?.position.set(x,.27,z)}
  stamp.position.set(x,.3,z);p.error=locationError(i,x,z);
  stamp.material.color.set(p.error?0xff3737:0x4cee92);
  $('locationHint').textContent=p.error||'Chạm hoặc kéo để đổi vị trí';
@@ -118,7 +118,7 @@ function startLayout(i){
  objectAt(i).visible=true;
  $('rotateBtn').hidden=i>=18;$('singleBtn').hidden=true;
  $('packBtn').hidden=!(i===6||i>=17)||!isPlaced(i);
- if(i>=18&&i<90&&!isPlaced(i))refresh();
+ if(i>=18&&i<108&&!isPlaced(i))refresh();
  document.body.classList.add('editing');$('designer').hidden=false;
  $('itemName').textContent=furnishingNames[i]+(i<6&&!isPlaced(i)?' · '+types[i][2]+' xu':'');
  stamp.visible=true;const [w,h]=sizeOf(i);stamp.scale.set(w*2,h*2,1);
@@ -133,7 +133,7 @@ function stopLayout(){
  const {i,view:v,goal}=placement,[x,z]=site(i),g=objectAt(i);
  g.position.set(x,0,z);g.visible=isPlaced(i);
  stamp.visible=false;placement=null;queueMicrotask(()=>{if(!placement){editorFocus=null;fingers.clear();blockedTouch=false;pinchEdit=null}});$('placeBtn').hidden=false;document.body.classList.remove('editing');$('designer').hidden=true;
- renderGround();if(i>=18&&i<90)refresh();$('placeBtn').textContent='Đặt ở đây';Object.assign(view,v);goalPoint.copy(goal);updateCamera(1)
+ renderGround();if(i>=18&&i<108)refresh();$('placeBtn').textContent='Đặt ở đây';Object.assign(view,v);goalPoint.copy(goal);updateCamera(1)
 }
 // Validate all service points on the proposed map before committing a change.
 function checkLayout(i,x,z){
@@ -155,10 +155,10 @@ function checkLayout(i,x,z){
   if(!reach([0,1.25])||!reach([0,3.25])||!reach([farmer.position.x,farmer.position.z]))return blocked('cổng vườn');
   if(!reach(localSite(16,1,2.87)))return blocked('cửa nhà');
   if(!ports(15).some(reach))return blocked('quầy');
-  if(!reach(localSite(12,0,-.82)))return blocked('ghế');
+  if(!reach(localSite(12,0,.82)))return blocked('ghế');
   for(let j=0;j<=6;j++)if(isPlaced(j)&&!ports(j).some(reach))return blocked(furnishingNames[j]);
-  for(let j=90;j<90+s.orchard.length;j++)if(isPlaced(j)&&!ports(j).some(reach))return blocked(furnishingNames[j]);
-  if(i>=90&&!ports(i).some(reach))return false;
+  for(let j=108;j<108+s.orchard.length;j++)if(isPlaced(j)&&!ports(j).some(reach))return blocked(furnishingNames[j]);
+  if(i>=108&&!ports(i).some(reach))return false;
   if((placement?.buy||placement?.restore)&&placement.cells.some(([id])=>!reach(site(id))))return false;
   if(s.plots.some((_,j)=>isPlaced(j+18)&&!reach(site(j+18))))return false;return i>6||ports(i).filter(reach)
  }finally{s.packed=packed;s.layout=layout;s.stored=stored;if(i<6)s.pens[i].built=built}
@@ -171,12 +171,12 @@ function confirmLayout(){
  if(i<18)s.turns={...prior,[i]:turn};
  let options;try{options=checkLayout(i,x,z)}finally{s.turns=prior}
  if(!options){$('locationHint').textContent=placement.blocked||'Cần chừa lối đi rộng hơn';return}
- const plantTree=i===90+s.orchard.length,kind=sapling,build=i<6&&!isPlaced(i);
+ const plantTree=i===108+s.orchard.length,kind=sapling,build=i<6&&!isPlaced(i);
  function commit(){
   if(plantTree||build)changes.length=0;else remember();
   if(i<18){s.turns[i]=turn;objectAt(i).rotation.y=turnAngle(i)}
   if(plantTree){
-   const c=varieties[kind];if(s.cash<c[2]||i!==90+s.orchard.length)return note('Chưa thể trồng');
+   const c=varieties[kind];if(s.cash<c[2]||i!==108+s.orchard.length)return note('Chưa thể trồng');
    s.cash-=c[2];const start=Date.now();s.orchard.push({k:kind,start,due:start+c[3]*60000,again:false});perform('plant',x,z)
   }
   if(build){if(s.cash<types[i][2])return note('Chưa đủ xu');s.cash-=types[i][2];s.pens[i].built=true;perform('build',x,z)}
@@ -243,11 +243,11 @@ function packItem(){
 }
 function storedList(){
  const ids=s.packed.slice().sort((a,b)=>a-b);
- const groups=[...new Set(ids.filter(n=>n>=18+s.legacy&&n<90).map(n=>bedOf(n-18)))];
- const full=groups.filter(b=>ids.filter(n=>n>=18&&n<90&&bedOf(n-18)===b).length===9);
+ const groups=[...new Set(ids.filter(n=>n>=18+s.legacy&&n<108).map(n=>bedOf(n-18)))];
+ const full=groups.filter(b=>ids.filter(n=>n>=18&&n<108&&bedOf(n-18)===b).length===9);
  return '<h3>Ruộng và cây · '+ids.length+'</h3><p>Chọn trong Xây dựng rồi bấm Cất kho. Cây đã tưới và cây ăn quả vẫn lớn trong kho.</p>'+full.map(b=>'<button class="primary" onclick="restoreField('+b+')">Đặt cả luống '+(b-5)+' · 9 ô</button>').join('')+ids.map(i=>{
- const p=i>=18&&i<90?s.plots[i-18]:null;
- const label=p?crops[p.k][1]+" "+crops[p.k][2]+(ripe(p)?' · Đã chín':p.wet?' · Đang lớn':' · Cần tưới'):i>=90?(fruitStage(s.orchard[i-90])===4?'Đã chín':'Đang lớn'):i===17?'Trang trí':s.tilled[i-18]?'Đã xới':'Đất trống';
+ const p=i>=18&&i<108?s.plots[i-18]:null;
+ const label=p?crops[p.k][1]+" "+crops[p.k][2]+(ripe(p)?' · Đã chín':p.wet?' · Đang lớn':' · Cần tưới'):i>=108?(fruitStage(s.orchard[i-108])===4?'Đã chín':'Đang lớn'):i===17?'Trang trí':s.tilled[i-18]?'Đã xới':'Đất trống';
  return '<div class="row"><span>'+furnishingNames[i]+'<small>'+label+'</small></span><button onclick="startLayout('+i+')">Đặt lại</button></div>'
  }).join('')
 }
@@ -279,7 +279,7 @@ function undoChange(){
 }
 function newField(){
  if(visiting||gathering||cutting||airborne)return;
- const msg=s.plots.length+9>72?'Không đủ chỗ trong giới hạn 72 vị trí gieo':s.cash<fieldPrice?'Cần thêm '+(fieldPrice-s.cash)+' xu để mua ruộng':'';
+ const msg=s.plots.length+9>90?'Không đủ chỗ trong giới hạn 90 vị trí gieo':s.cash<fieldPrice?'Cần thêm '+(fieldPrice-s.cash)+' xu để mua ruộng':'';
  if(msg){
   if(modal.open)show('Ruộng 3×3','<p>'+msg+'</p>');
   else $('locationHint').textContent=msg;
@@ -321,7 +321,7 @@ function fieldPreview(x,z){
  $('locationHint').textContent=p.error||'Kéo để đặt · Mỗi ô gieo 1 hạt';$('placeBtn').disabled=!!p.error
 }
 function restoreField(b){
- const ids=s.packed.filter(n=>n>=18+s.legacy&&n<90&&bedOf(n-18)===b).sort((a,b)=>a-b);
+ const ids=s.packed.filter(n=>n>=18+s.legacy&&n<108&&bedOf(n-18)===b).sort((a,b)=>a-b);
  if(ids.length!==9)return;
  selectCells(ids);if(!placement)return;
  placement.restore=true;placement.cells=ids.map((id,j)=>[id,(j%3-1)*1.2,(Math.floor(j/3)-1)*1.2]);
@@ -347,7 +347,7 @@ function rotateItem(){
  const p=placement;if(!p||p.paint||p.selecting||p.buy)return;
  if(p.cells)p.cells=p.cells.map(([i,a,b])=>[i,b,-a]);
  else if(p.i<18){
-  p.turn=(p.turn+1)%4;objectAt(p.i).rotation.y=p.turn*Math.PI/2
+  p.turn=(p.turn+1)%4;objectAt(p.i).rotation.y=p.turn*Math.PI/2+(p.i===12?Math.PI:0)
  }
  previewAt(p.x,p.z)
 }

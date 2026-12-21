@@ -14,8 +14,8 @@ function fruitMenu(){
 function sellFruit(k){s.cash+=s.fruit[k]*varieties[k][5];s.fruit[k]=0;ui();fruitMenu()}
 function selectTree(k){
  if(visiting||gathering||airborne||cutting)return note("Đợi nhân vật dừng lại");
- sapling=k;const i=s.orchard.length+90;
- if(i>=102)return;
+ sapling=k;const i=s.orchard.length+108;
+ if(i>=120)return;
  if(placement)stopLayout();
  growModel(i,k,0);startLayout(i)
 }
@@ -57,21 +57,21 @@ function fruitStage(o){
  return pct>=1?4:o.again?(pct<.48?2:3):Math.max(0,Math.floor(pct*4))
 }
 function refreshOrchard(){
- for(const [i,g] of groves)if(i>=90+s.orchard.length&&placement?.i!==i)g.visible=false;
+ for(const [i,g] of groves)if(i>=108+s.orchard.length&&placement?.i!==i)g.visible=false;
  s.orchard.forEach((o,j)=>{
-  let i=90+j;if(placement?.i===i)return;
+  let i=108+j;if(placement?.i===i)return;
   growModel(i,o.k,fruitStage(o));const g=groves.get(i);g.visible=isPlaced(i);g.position.set(site(i)[0],0,site(i)[1])
  })
 }
 function pickTree(i){
- const o=s.orchard[i-90];if(!o||!isPlaced(i)||visiting)return;
+ const o=s.orchard[i-108];if(!o||!isPlaced(i)||visiting)return;
  visitSite(i,()=>{
   if(Date.now()<o.due)return note(varieties[o.k][1]+' · Còn '+timeLabel(o.due-Date.now()));
   beginHarvest(i,o)
  },varieties[o.k][1])
 }
 function receiveFruit(i,o){
- if(s.orchard[i-90]!==o||Date.now()<o.due)return;
+ if(s.orchard[i-108]!==o||Date.now()<o.due)return;
  s.fruit[o.k]+=3;o.start=Date.now();o.due=o.start+varieties[o.k][4]*60000;o.again=true;
  refreshOrchard();ui();note('+3 '+varieties[o.k][0]+' · Bán tại Cây quả');ping(850)
 }

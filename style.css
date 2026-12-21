@@ -124,3 +124,12 @@ body[data-tool=move] [data-mode=move],body[data-tool=grass] [data-mode=grass],bo
 #designer button[hidden]{display:none!important}#designer:not([hidden]){flex-wrap:wrap;justify-content:center}#designer div{max-width:94vw}#rotateBtn{background:#ffdf90}.editing #editTools button{padding-inline:clamp(5px,1vw,14px)}@media(max-width:680px){#designer div{width:100%;text-align:center}#designer button{padding:7px;font-size:12px}.editing #editTools{gap:3px}}
 
 #wholeBed,#stopJob{pointer-events:auto;white-space:nowrap;background:linear-gradient(#fff4cf,#ffcd73);color:#633d22;padding:12px 10px}#stopJob{padding:8px 16px}#stopJob[hidden],body:has(#stopJob:not([hidden])) footer :is(.bar,#hint){display:none!important} @media(max-width:470px){#wholeBed{font-size:11px;padding:10px 5px}.bar{max-width:98vw}#next{font-size:11px;padding-inline:6px}#growing{font-size:10px}}
+
+.brand .version{display:block;color:#806040;font:600 10px/1.05 system-ui;letter-spacing:.08em;margin:1px auto 0}
+#hideHud{display:grid;place-items:center;padding:0}
+body.scenic>:not(#garden):not(script):not(dialog[open]){display:none!important}
+@media(max-height:560px){nav{gap:4px;top:29%}nav button{height:31px}.brand .version{font-size:9px}}
+@media(max-width:540px){.brand .version{font-size:9px}.brand{padding-block:5px}}
+
+@media(max-width:700px){nav button.construct{width:78px;white-space:nowrap}}
+#hideHud svg{pointer-events:none}

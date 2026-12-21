@@ -52,23 +52,28 @@ function upgradeBeds(v){
   v.layout=Object.fromEntries(Object.entries(v.layout||{}).map(([i,p])=>[id(i),p]));
   v.packed=(v.packed||[]).map(id)
  }
+ if(!v.squareBeds){
+  const id=n=>+n>=90?+n+18:+n;
+  v.layout=Object.fromEntries(Object.entries(v.layout||{}).map(([i,p])=>[id(i),p]));
+  v.packed=(v.packed||[]).map(id);v.squareBeds=true
+ }
  v.turns??={};return v
 }
 function decodeGarden(body,guest=false){
  const v=upgradeBeds(JSON.parse(body));
  const check=x=>{if(!x)throw Error('!Bản vườn không đúng định dạng')};
  const int=(x,max=1e15)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
- check(v&&typeof v.stored==='boolean'&&int(v.land,4)&&Array.isArray(v.plots)&&[0,12,18,24,30,36].includes(v.legacy)&&v.plots.length>=Math.max(9,v.legacy)&&v.plots.length<=72&&(v.plots.length-v.legacy)%9===0&&Object.entries(v.turns).every(([i,n])=>/^(?:[0-9]|1[0-7])$/.test(i)&&int(n,3))&&Array.isArray(v.pens)&&v.pens.length===7);
+ check(v&&typeof v.stored==='boolean'&&int(v.land,4)&&Array.isArray(v.plots)&&[0,12,18,24,30,36].includes(v.legacy)&&v.plots.length>=Math.max(9,v.legacy)&&v.plots.length<=90&&(v.plots.length-v.legacy)%9===0&&Object.entries(v.turns).every(([i,n])=>/^(?:[0-9]|1[0-7])$/.test(i)&&int(n,3))&&Array.isArray(v.pens)&&v.pens.length===7);
  v.orchard??=[];v.fruit??=[0,0,0];
- check(Array.isArray(v.orchard)&&v.orchard.length<=12&&v.orchard.every((o,j)=>int(o.k,2)&&int(o.start)&&int(o.due)&&o.due>o.start&&v.layout[90+j]));
+ check(Array.isArray(v.orchard)&&v.orchard.length<=12&&v.orchard.every((o,j)=>int(o.k,2)&&int(o.start)&&int(o.due)&&o.due>o.start&&v.layout[108+j]));
  check(Array.isArray(v.fruit)&&v.fruit.length===3&&v.fruit.every(n=>int(n)));
  check(v.plots.every((_,j)=>j<v.legacy||Array.isArray(v.layout[j+18])));
  v.packed??=[];
- check(Array.isArray(v.packed)&&v.packed.length<=85&&new Set(v.packed).size===v.packed.length&&v.packed.every(i=>int(i,101)&&((i>=17&&i<18+v.plots.length)||(i>=90&&i<90+v.orchard.length))));
+ check(Array.isArray(v.packed)&&v.packed.length<=103&&new Set(v.packed).size===v.packed.length&&v.packed.every(i=>int(i,119)&&((i>=17&&i<18+v.plots.length)||(i>=108&&i<108+v.orchard.length))));
  v.ground??={};v.tilled??=v.plots.map(Boolean);
- check(Array.isArray(v.tilled)&&v.tilled.length<=72&&Object.entries(v.ground).every(([k,t])=>/^-?[0-9]{1,2},-?[0-9]{1,2}$/.test(k)&&['road','grass','flowers','water','bridge','hill'].includes(t)));
+ check(Array.isArray(v.tilled)&&v.tilled.length<=90&&Object.entries(v.ground).every(([k,t])=>/^-?[0-9]{1,2},-?[0-9]{1,2}$/.test(k)&&['road','grass','flowers','water','bridge','hill'].includes(t)));
  check(Array.isArray(v.cuts)&&v.cuts.every(k=>int(k,2))&&typeof v.weather==='string'&&Object.hasOwn(climate,v.weather)&&int(v.skyStart)&&Number.isFinite(v.nextWeather)&&int(v.day)&&int(v.dayStart));
- check(v.layout&&Object.entries(v.layout).every(([i,p])=>/^([0-9]|[1-9][0-9]|10[01])$/.test(i)&&Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Math.abs(p[0])<9&&p[1]>=-19&&p[1]<=9));
+ check(v.layout&&Object.entries(v.layout).every(([i,p])=>/^([0-9]|[1-9][0-9]|1[01][0-9])$/.test(i)&&Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Math.abs(p[0])<9&&p[1]>=-19&&p[1]<=9));
  for(const p of v.plots)if(p!==null)check(p&&int(p.k,6)&&Number.isFinite(p.total)&&p.total>0&&Number.isFinite(p.left)&&(p.finish==null||Number.isFinite(p.finish)));
  for(const p of v.pens)check(p&&typeof p.built==='boolean'&&int(p.due)&&int(p.stock));
  if(!guest){
@@ -79,7 +84,7 @@ function decodeGarden(body,guest=false){
 }
 function publicBody(){
  const {land,cuts,stored,ground,tilled,layout,weather,skyStart,nextWeather,day,dayStart,plots,pens}=s;
- return JSON.stringify({ticket:social.ticket,rations:s.feed,turns:s.turns,legacy:s.legacy,packed:s.packed,orchard:s.orchard,ground,tilled,land,cuts,stored,layout,weather,skyStart,nextWeather,day,dayStart,plots,pens:pens.map(({built,due})=>({built,due,stock:0}))})
+ return JSON.stringify({squareBeds:true,ticket:social.ticket,rations:s.feed,turns:s.turns,legacy:s.legacy,packed:s.packed,orchard:s.orchard,ground,tilled,land,cuts,stored,layout,weather,skyStart,nextWeather,day,dayStart,plots,pens:pens.map(({built,due})=>({built,due,stock:0}))})
 }
 function remember(key,rev,body){
  keepLocal('key',key);keepLocal('rev',rev);keepLocal('base',body);
