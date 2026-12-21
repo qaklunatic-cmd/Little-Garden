@@ -1,7 +1,7 @@
 'use strict';
 // Each entry defines a type, construction price, ration, production time and output.
 const types=[
- ['🐥','Ao vịt',0,1,1,'Trứng vịt',10,'🥚'],
+ ['🐥','Ao vịt',0,1,5,'Trứng vịt',10,'🥚'],
  ['🐔','Chuồng gà',35,1,1,'Trứng gà',13,'🥚'],
  ['🐷','Chuồng heo',90,2,2,'Nấm truffle',39,'🍄'],
  ['🐮','Chuồng bò',125,2,1,'Sữa bò',25,'🥛'],
@@ -13,8 +13,8 @@ s.feed??=2;s.shipments??=0;s.contract??=0;
 const meal=[1,3,4,7,2,3,4];
 s.layout??={};
 const origins=[[6.56,0],...Array.from({length:5},(_,i)=>[(i-2)*3.22,-11.24]),[-6.65,0],[-7.82,-3.3],[5.47,-3.25],[-4.58,3.56],[4.52,3.56],[8.1,-8.8],[-6,-8.55],[-7.55,-8.55],[-4.45,-8.55],[3.25,-4.35],[-4,-5.69],[6.76,-4.6]];
-const site=i=>s.layout[i]||(i>=18?plotOrigin(i-18):origins[i]),isPlaced=i=>i>=18?i-18<s.plots.length:i===5?false:i<6?s.pens[i].built:i!==6||!s.stored;
-const sizeOf=i=>i>=18?[.745,.745]:i===17?[.65,.65]:i===16?[3.45,2.17]:i===15?[1.72,1.07]:i===0?[2.12,2.29]:i===5?[1.6,1.6]:i<6?[1.45,1.52]:i===6?[1.59,1.59]:i<12?[.29,.29]:i===12?[.83,.33]:[.6,.3];
+const site=i=>s.layout[i]||(i>=54?[((i-54)%5-2)*3,-15]:i>=18?plotOrigin(i-18):origins[i]),isPlaced=i=>i>=54?i-54<s.orchard.length:i>=18?i-18<s.plots.length:i===5?false:i<6?s.pens[i].built:i!==6||!s.stored;
+const sizeOf=i=>i>=54?[1.06,1.06]:i>=18?[.745,.745]:i===17?[.65,.65]:i===16?[3.45,2.17]:i===15?[1.72,1.07]:i===0?[2.12,2.29]:i===5?[1.6,1.6]:i<6?[1.45,1.52]:i===6?[1.59,1.59]:i<12?[.29,.29]:i===12?[.83,.33]:[.6,.3];
 const siteDistance=i=>Math.hypot(farmer.position.x-site(i)[0],farmer.position.z-site(i)[1]);
 function blocks(i,x,z){
  let [a,b]=site(i),[w,h]=sizeOf(i);

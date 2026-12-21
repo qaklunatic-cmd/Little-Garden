@@ -113,3 +113,8 @@ body[data-tool=move] [data-mode=move],body[data-tool=grass] [data-mode=grass],bo
 @media(max-width:560px){#editTools button{font-size:11px;padding:8px 5px}.editing #editTools{gap:3px;padding:5px}}
 
 .editing #buildTray:not([hidden]){display:flex;position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:6;gap:7px;padding:9px;width:max-content;max-width:95vw;flex-wrap:wrap}#buildTray button{font-size:13px}
+
+@media(max-width:570px){.editing #editTools{flex-wrap:wrap;width:96vw;justify-content:center}#buildTray{top:95px!important}}
+.petMood{position:fixed;transform:translate(-50%,-100%);pointer-events:none;z-index:1;font-size:20px;filter:drop-shadow(0 2px 2px #66332277)} .editing .petMood{display:none}
+
+@media(max-width:630px){.editing #editTools{flex-wrap:wrap;width:96vw;justify-content:center}#buildTray{top:106px!important}}

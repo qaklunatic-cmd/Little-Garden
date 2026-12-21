@@ -638,7 +638,7 @@ function populate(i){
  }
  flush(p.g);
  for(let j=0;j<(i===1?3:1);j++){
- let a=animal(i);p.g.add(a);stockActors.push({a,i,j})
+ let a=animal(i);p.g.add(a);if([1,3,4].includes(i))dressAnimal(a,i);stockActors.push({a,i,j})
  }
 }
 for(let i=1;i<6;i++){
@@ -670,6 +670,7 @@ function animateStock(time){
   a.rotation.z=water?.08*Math.cos(u*4):.045*step*speed;
   neck.rotation.x=.065*Math.sin(u*4)+bite*(bird?1.33:i?.78:1.14);
   neck.rotation.y=.18*Math.sin(u*2)*(1-k);
+  if(a.userData.skin)skinMotion(a.userData.skin,time+j,speed,bite,0);
   legs.forEach((leg,n)=>leg.rotation.x=step*speed*(bird?.61:.38)*((bird?n:n===0||n===3)?1:-1))
  }
 }
@@ -717,7 +718,9 @@ function scenePick(e){
  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);
  const benchHit=ray.intersectObject(ornaments[12],true)[0];
  if(benchHit&&(!visiting||social.entered))return sitDown;
+ for(const p of pets)if(ray.intersectObject(p.g,true).length)return ()=>petAnimal(p);
  if(visiting)return ()=>guestTap(e);
+ for(const [i,g] of groves)if(g.visible&&ray.intersectObject(g,true).length)return ()=>pickTree(i);
  for(let i=7;i<=14;i++)if(i!==12&&ray.intersectObject(ornaments[i],true).length)return null;
  let index=pick(e),hit=ray.intersectObjects(sites.filter((_,k)=>k<5?isPlaced(k+1):k<=6||cottageGroup.visible),false)[0];
  let obj=hit?.object.userData;
@@ -829,7 +832,7 @@ function followPlayer(){
  view.follow=true
 }
 function zoomBy(f){view.distT=clamp(view.distT/f,2.2,view.follow?30:Math.max(30,24/cam.aspect))}
-addEventListener('resize',()=>{resize();if(!view.follow&&view.distT>16)overview()});
+addEventListener('resize',()=>{resize();if(placement)return layoutCamera();if(!view.follow&&view.distT>16)overview()});
 refresh();updateCamera(1);if(matchMedia('(pointer:fine)').matches)note('WASD để đi · Kéo chuột xoay máy · ? để xem phím');
 
 function pick(e){
@@ -855,6 +858,7 @@ function passable(x,z){
  if(z>3.93&&(!s.land||x<(s.land>=2?-8.32:-4.31)||x>(s.land===4?8.32:s.land===3?4.3:.73)))return false;
  
  
+ for(let i=54;i<54+s.orchard.length;i++)if(blocks(i,x,z))return false;
  for(let i=0;i<18;i++)if(isPlaced(i)&&blocks(i,x,z))return false;
  return !timber.some(t=>t.g.visible&&Math.hypot(x-t.g.position.x,z-t.g.position.z)<.45)
 }
@@ -1248,7 +1252,7 @@ function syncFurniture(){
  for(const mesh of meadow.children){
   for(let j=0;j<mesh.count;j++){
    mesh.getMatrixAt(j,tmp.matrix);const e=tmp.matrix.elements;
-   for(let i=0;i<18+s.plots.length;i++)if(isPlaced(i)&&blocks(i,e[12],e[14])){
+   for(let i=0;i<54+s.orchard.length;i++)if(isPlaced(i)&&blocks(i,e[12],e[14])){
     mesh.setMatrixAt(j,new T.Matrix4().makeTranslation(0,-5,0));break
    }
   }
@@ -1261,7 +1265,7 @@ const meadow=new T.Group();scene.add(meadow);
 syncFurniture();let prev=performance.now();
 function tick(now){
  let idleDelta=Math.max(0,(now-prev)/1000),dt=Math.min(idleDelta,.12);prev=now;
- remoteTick(dt);drift(now);animateStock(now*.001);
+ petTick(dt,now/1000);remoteTick(dt);drift(now);animateStock(now*.001);
  if(sitting&&[...keys].some(k=>['a','d','s','w','arrowleft','arrowright','arrowup','arrowdown'].includes(k))||sitting&&Math.hypot(stick.x,stick.y)>.05)standUp();
  seatBlend=clamp(seatBlend+(sitting?1:-1)*dt*2.45,0,1);
  const moving=movePlayer(dt,now);if(moving||route.length||action||cutting||pending||modal.open||now<until)idleTime=0;

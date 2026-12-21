@@ -90,7 +90,7 @@ function buildUnknown(g){
        lean=(low?.69:high?-.12:.28)*pulse;bob=(low?-.18:high?.14:-.04)*pulse;
        r=[-.29,.06+(low?-.35:high?.65:.04)*pulse,.13+.43*pulse]
       }
-      times.push(u*duration); positions.push(0,.48+bob,0);
+      if(name==='pet_play'){lean=.55*pulse;bob=-.14*pulse;r=[-.22,.06-.33*pulse,.13+(.53+.07*Math.sin(phase*4))*pulse]} times.push(u*duration); positions.push(0,.48+bob,0);
       const q=new T.Quaternion().setFromEuler(new T.Euler(lean,0,tilt));
       rotations.push(q.x,q.y,q.z,q.w); right.push(...r); left.push(...l);
     }
@@ -120,3 +120,4 @@ function buildUnknown(g){
   };
   playBase(c,'idle',0); return c;
 }
+

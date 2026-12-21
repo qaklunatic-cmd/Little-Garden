@@ -1,5 +1,21 @@
 # Little Garden · Nhật ký thay đổi
 
+## v2.0.1 · Mùa trái ngọt
+
+- Mở **Trồng cây → Cây ăn quả & kho trái cây** hoặc **Xây dựng → Cây quả**. Chọn chỗ trống, xác nhận và đợi nhân vật tới trồng. Mỗi vườn có thể trồng 12 cây. Di dời cây giữ nguyên tiến độ.
+- Cây non → cây lớn → ra hoa → quả xanh → quả chín. Bấm cây chín để hái bằng động tác `pick_fruit_high`. Nhận 3 quả sau khi hái xong. Cây tự ra lứa mới kể cả khi đóng game. Bán trong kho trái cây.
+
+| Cây | Giá giống | Lứa đầu | Lứa sau | Xu mỗi quả |
+|---|---:|---:|---:|---:|
+| Táo | 12 | 30 phút | 20 phút | 5 |
+| Cam | 20 | 45 phút | 30 phút | 8 |
+| Xoài | 30 | 60 phút | 40 phút | 12 |
+
+- Vịt cho trứng sau 5 phút kể từ khi cho ăn.
+- Trong Xây dựng, lăn chuột quanh điểm muốn xem hoặc dùng hai ngón để thu phóng và dịch góc nhìn.
+- Chó Corgi và mèo mướp đi dạo, ngủ và thể hiện cảm xúc bằng cử chỉ và biểu tượng. Chạm khi bé ngủ để nhân vật Nữ, Nam hoặc Unknown đến vuốt ve. Thú cưng hoạt động riêng trên từng máy và không tham gia sản xuất.
+- Mẫu 3D chó, mèo, bò, cừu, gà tạo bằng Tripo theo mô tả từ tranh tham khảo. Game điều khiển bước chân, cử động đầu, đuôi và động tác ăn của vật nuôi bằng mã trong companions.js.
+
 ## 2.0 · Dạo quanh vườn
 
 - Giữ cây trên luống đến khi clip thu hoạch hoàn tất rồi mới cộng vào kho. Chống nhận trùng.

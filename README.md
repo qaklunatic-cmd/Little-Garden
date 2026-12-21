@@ -1,6 +1,22 @@
-# Little Garden 2.0 · Dạo quanh vườn
+# Little Garden v2.0.1 · Mùa trái ngọt
 
 [Chơi ngay](https://little-garden-fc90e.web.app/) trên trình duyệt hỗ trợ WebGL. Không cần đăng nhập. Mỗi địa chỉ và hồ sơ trình duyệt giữ vườn riêng. Bản web không tự chuyển tiến độ từ tệp trên máy. Nếu đã chơi 1.5, mở đúng đường dẫn cũ và đóng tab cũ trước khi cập nhật.
+
+## v2.0.1 · Mùa trái ngọt
+
+- Mở **Trồng cây → Cây ăn quả & kho trái cây** hoặc **Xây dựng → Cây quả**. Chọn chỗ trống, xác nhận và đợi nhân vật tới trồng. Mỗi vườn có thể trồng 12 cây. Di dời cây giữ nguyên tiến độ.
+- Cây non → cây lớn → ra hoa → quả xanh → quả chín. Bấm cây chín để hái bằng động tác `pick_fruit_high`. Nhận 3 quả sau khi hái xong. Cây tự ra lứa mới kể cả khi đóng game. Bán trong kho trái cây.
+
+| Cây | Giá giống | Lứa đầu | Lứa sau | Xu mỗi quả |
+|---|---:|---:|---:|---:|
+| Táo | 12 | 30 phút | 20 phút | 5 |
+| Cam | 20 | 45 phút | 30 phút | 8 |
+| Xoài | 30 | 60 phút | 40 phút | 12 |
+
+- Vịt cho trứng sau 5 phút kể từ khi cho ăn.
+- Trong Xây dựng, lăn chuột quanh điểm muốn xem hoặc dùng hai ngón để thu phóng và dịch góc nhìn.
+- Chó Corgi và mèo mướp đi dạo, ngủ và thể hiện cảm xúc bằng cử chỉ và biểu tượng. Chạm khi bé ngủ để nhân vật Nữ, Nam hoặc Unknown đến vuốt ve. Thú cưng hoạt động riêng trên từng máy và không tham gia sản xuất.
+- Mẫu 3D chó, mèo, bò, cừu, gà tạo bằng Tripo theo mô tả từ tranh tham khảo. Game điều khiển bước chân, cử động đầu, đuôi và động tác ăn của vật nuôi bằng mã trong companions.js.
 
 ## Lưu và chuyển máy
 
@@ -33,7 +49,7 @@ Chạm ghế để tới ngồi. Nút Đứng dậy, di chuyển hoặc phím c�
 
 1. Thu hai củ cà rốt chín. Bấm đất trống để xới. Chọn Trồng cây rồi gieo vào ô đã xới. Lúa mì miễn phí, cà rốt tốn 1 xu. Thu hoạch xong phải xới lại.
 2. Tưới một lần để bắt đầu. Mưa cũng tưới cây. Thời gian theo phút lần lượt là lúa mì 15, cà rốt 20, ngô 25, cà chua 30, đậu nành 35, dâu 45, bí 60. Phân hữu cơ giảm 25% với mức tối thiểu 15 phút. Chờ nhân vật hái xong để nhận hàng.
-3. Bấm ao vịt. Cho vịt ăn một phần cám. Thu trứng sau 1 phút. Xay rau quả thành cám trong Chăn nuôi.
+3. Bấm ao vịt. Cho vịt ăn một phần cám. Thu trứng sau 5 phút. Xay rau quả thành cám trong Chăn nuôi.
 4. Giao giỏ đầu ở thẻ Nông trại với một trứng vịt và một cà rốt để nhận 31 xu. Có thể bán hàng dư hoặc mua chuồng gà.
 5. Bấm đồng hồ để đổi ánh sáng và thời tiết. Mỗi chu kỳ kéo dài 40 phút. Đồng hồ sản xuất chạy theo thời gian thực, kể cả khi đóng game. Chọn Nhân vật để đổi giữa Nữ, Nam và Unknown.
 
@@ -43,7 +59,7 @@ Chọn Chăn nuôi → Xây dựng để xây mỗi loại một lần. Bấm X�
 
 | Công trình | Giá xây | Cám mỗi lứa | Số phút | Sản phẩm mỗi lứa | Giá bán lẻ |
 |---|---:|---:|---:|---|---:|
-| Ao vịt | Có sẵn | 1 | 1 | Trứng vịt | 10 |
+| Ao vịt | Có sẵn | 1 | 5 | Trứng vịt | 10 |
 
 | Chuồng gà | 35 | 1 | 1 | Trứng gà | 13 |
 | Chuồng heo | 90 | 2 | 2 | Nấm truffle | 39 |
