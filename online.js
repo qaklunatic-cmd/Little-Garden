@@ -77,10 +77,16 @@ function decodeGarden(body,guest=false){
  for(const p of v.plots)if(p!==null)check(p&&int(p.k,6)&&Number.isFinite(p.total)&&p.total>0&&Number.isFinite(p.left)&&(p.finish==null||Number.isFinite(p.finish)));
  for(const p of v.pens)check(p&&typeof p.built==='boolean'&&int(p.due)&&int(p.stock));
  if(!guest){
+  if(v.nextVan!=null)check(int(v.nextVan));
+  if(v.cook!=null){
+   const c=v.cook;
+   check(Array.isArray(c.stock)&&c.stock.length===4&&c.stock.every(n=>int(n))&&int(c.xp)&&typeof c.earned==='boolean');
+   if(c.batch!=null)check(int(c.batch.i,3)&&int(c.batch.due))
+  }
   if(v.home!=null){
    const h=v.home;
    check(int(h.level,2)&&int(h.wall,3)&&int(h.floor,3)&&Array.isArray(h.items)&&h.items.length<=80);
-   for(const a of h.items)check(Array.isArray(a)&&a.length===4&&int(a[0],13)&&(a[1]===null||Number.isFinite(a[1])&&Math.abs(a[1])<=6)&&Number.isFinite(a[2])&&Math.abs(a[2])<=5&&int(a[3],3))
+   for(const a of h.items)check(Array.isArray(a)&&a.length===4&&int(a[0],14)&&(a[1]===null||Number.isFinite(a[1])&&Math.abs(a[1])<=6)&&Number.isFinite(a[2])&&Math.abs(a[2])<=5&&int(a[3],3))
   }
   check(['m','u','f'].includes(v.avatar)&&Array.isArray(v.bag)&&v.bag.length===7&&v.bag.every(n=>int(n))&&Array.isArray(v.gear)&&v.gear.length===3);
   check(['cash','feed','orders','shipments'].every(k=>int(v[k]))&&int(v.contract,5))

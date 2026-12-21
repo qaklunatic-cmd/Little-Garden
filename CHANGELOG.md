@@ -1,5 +1,12 @@
 # Little Garden · Nhật ký thay đổi
 
+## v2.0.7 · Bếp vườn và xe nhận hàng
+
+- Thu trứng vịt hoặc gà rồi vào nhà để nhận bàn bếp. Nếu vị trí mặc định bị chiếm, mở Nội thất để đặt bếp từ kho.
+- Nấu bánh trứng (4 phút), mứt dâu táo (6 phút) hoặc súp bí cà rốt (8 phút). Bếp giữ một mẻ khi dời, cất hoặc đóng game. Nhận món tại bếp.
+- Bán từng món với giá bằng 120% giá nguyên liệu làm tròn lên hoặc giao thêm 10 xu và 1 điểm bếp. Điểm hiện dùng để ghi nhận số món đã giao.
+- Bỏ sạp. Chọn một đơn rau, nông trại hoặc món ăn mỗi chuyến. Xe đậu ngoài cổng và chạy đi sau khi giao. Chuyến tiếp theo cách 10–30 phút ngẫu nhiên, kể cả khi thoát game.
+
 ## v2.0.6 · Tổ ấm
 
 - Bấm căn nhà hoặc nhấn E khi đứng gần cửa. Nhân vật đi đến cửa và vào phòng 3D. Chạm sàn hoặc dùng WASD để đi, kéo để đổi góc, cuộn hoặc dùng hai ngón để zoom. Chạm sô pha hay ghế đệm để ngồi. Chọn **Ra vườn**, chạm thảm mũi tên hoặc dùng E để trở ra.

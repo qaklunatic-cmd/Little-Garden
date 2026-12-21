@@ -1,5 +1,5 @@
 'use strict';
-const furnishingNames=[...types.map(t=>t[0]+' '+t[1]),'🎄 Thông Noel',...Array.from({length:5},(_,j)=>'🏮 Đèn vườn '+(j+1)),'🪑 Ghế gỗ','🌺 Bồn hoa hồng','🪻 Bồn hoa tím','⛱ Quầy nông sản','🏡 Nhà vườn','🌳 Cây bóng mát',...Array.from({length:90},(_,i)=>'Ô ruộng '+(i+1))];
+const furnishingNames=[...types.map(t=>t[0]+' '+t[1]),'🎄 Thông Noel',...Array.from({length:5},(_,j)=>'🏮 Đèn vườn '+(j+1)),'🪑 Ghế gỗ','🌺 Bồn hoa hồng','🪻 Bồn hoa tím','Xe nhận hàng','🏡 Nhà vườn','🌳 Cây bóng mát',...Array.from({length:90},(_,i)=>'Ô ruộng '+(i+1))];
 const objectAt=i=>i>=108?groves.get(i):i>=18?plotGroups[i-18]:i===17?orchardTree:i===16?houseRoot:i===15?stallGroup:i===0?duckPond:i<6?pens3D[i].g:i===6?festive:ornaments[i];
 function layoutMenu(){if(!gathering&&!placement)chooseFurniture()}
 function editorTool(tool){
@@ -154,7 +154,6 @@ function checkLayout(i,x,z){
   if(placement)placement.blocked='';
   if(!reach([0,1.25])||!reach([0,3.25])||!reach([farmer.position.x,farmer.position.z]))return blocked('cổng vườn');
   if(!reach(localSite(16,1,2.87)))return blocked('cửa nhà');
-  if(!ports(15).some(reach))return blocked('quầy');
   if(!reach(localSite(12,0,.82)))return blocked('ghế');
   for(let j=0;j<=6;j++)if(isPlaced(j)&&!ports(j).some(reach))return blocked(furnishingNames[j]);
   for(let j=108;j<108+s.orchard.length;j++)if(isPlaced(j)&&!ports(j).some(reach))return blocked(furnishingNames[j]);

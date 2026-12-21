@@ -6,7 +6,7 @@ const pieces=[
  ['🛋️','Sô pha bạc hà',3,1.5,38],['☕','Bàn trà',1.5,1,16],['💡','Đèn đọc sách',1,1,12],
  ['🧶','Thảm dệt',3.5,2.5,14],['🧸','Gấu bông',1,1,18],['🔥','Lò sưởi',2,1,65],
  ['🌷','Bình tulip',1,1,10],['📻','Máy hát',1,1,24],['🧺','Giỏ táo',1,1,9],
- ['🪑','Ghế đệm',1,1,12],['🪵','Tủ ngăn kéo',2,1,28]
+ ['🪑','Ghế đệm',1,1,12],['🪵','Tủ ngăn kéo',2,1,28],['🍳','Bàn bếp',2,1,0]
 ];
 const styles=[['Mật ong',0xffe6ab,0xc78550,0x519584],['Hồng đào',0xffc8be,0xb47055,0xbc5658],['Sương mai',0xbcdfdb,0x9a6950,0x5378a4],['Hoa tử đằng',0xe1cdeb,0xc0966d,0x806194]];
 const houseItems=[[0,-2.5,-1,0],[2,2.5,-2.5,0],[3,3,0,3],[4,1,0,0],[6,1,0,0],[1,-3.5,1.5,0],[5,3,2,0],[9,0,-2.5,0]];
@@ -35,6 +35,17 @@ function roomPiece(k){
  const legs=(w,d,h)=>{for(const x of [-w,w])for(const z of [-d,d])box(chest,x,h/2,z,.12,h,.12)};
  const cushion=(x,y,z,w,h,d,c)=>{box(c,x,y,z,w*.93,h,d*.92);for(let a of [-1,1])round(c,x+a*w*.44,y,z,w*.21,h,d)};
  switch(k){
+ case 14:
+  legs(.81,.34,.28);box(teal,0,.57,0,1.9,.82,.88);box(oat,0,1,0,2,.13,1);
+  box(chest,-.38,.54,.45,.89,.52,.06);box(0x463337,-.38,.52,.49,.72,.34,.04);
+  box(gold,-.38,.81,.52,.78,.065,.08);
+  for(let j=0;j<3;j++){box(plank,.53,.33+j*.25,.45,.74,.21,.05);ball(gold,.53,.33+j*.25,.51,.12,.12,.09)}
+  disk(chest,-.39,1.1,0,.77,.08,.77);disk(rose,-.39,1.29,0,.66,.36,.66);disk(silk,-.39,1.49,0,.72,.08,.72);
+  round(gold,-.39,1.58,0,.18,.14,.18);
+  for(let x of [-.77,-.01])box(chest,x,1.34,0,.27,.09,.1);
+  disk(silk,.53,1.09,0,.68,.07,.68);
+  for(let j=0;j<3;j++)round([rose,gold,teal][j],.53+.15*Math.cos(j*2),1.22,.15*Math.sin(j*2),.28,.26,.28);
+  break;
  case 0:
   legs(.81,1.28,.49);box(plank,0,.37,0,1.92,.26,2.89);box(chest,0,.81,-1.38,1.97,1.11,.15);
   for(let a of [-1,1]){disk(plank,a*.88,.8,-1.38,.16,1.43,.16);round(gold,a*.88,1.55,-1.38,.22,.22,.22)}
@@ -166,7 +177,7 @@ function enterHome(){
  houseView={position:farmer.position.clone(),angle:farmer.rotation.y,view:{...view},goal:goalPoint.clone()};
  indoors=true;cancelTrip();standUp();keys.clear();velocity.set(0,0);seatBlend=airborne=vy=level=0;
  cabin.add(farmer);farmer.position.set(0,.02,roomSize()[2]/2-.85);farmer.rotation.y=Math.PI;
- document.body.classList.add('indoors');roomZoom=1;roomYaw=.19;roomEdit=false;roomHistory=[];drawHouse();roomCam()
+ document.body.classList.add('indoors');roomZoom=1;roomYaw=.19;roomEdit=false;roomHistory=[];grantKitchen();drawHouse();roomCam()
 }
 function leaveHome(){
  if(!indoors)return;
@@ -187,7 +198,7 @@ function walkHome(x,z){
 function shopHome(){
  cancelPiece();
  const stored=s.home.items.map((a,i)=>a[1]==null?'<div class="row">'+pieces[a[0]].slice(0,2).join(' ')+'<button onclick="pickPiece('+i+')">Đặt lại</button></div>':'').join('');
- show('Nội thất · '+s.cash+' xu',(stored?'<h3>Trong kho</h3>'+stored:'')+'<p>Chọn món để đặt thử. Chỉ trừ xu sau khi xác nhận.</p><div class="seedList">'+pieces.map(([icon,name,w,d,cost],k)=>'<button '+(cost>s.cash||s.home.items.length>=80?'disabled':'')+' onclick="pickPiece(-1,'+k+')">'+icon+' '+name+'<small>'+cost+' xu · '+w+' × '+d+'</small></button>').join('')+'</div>')
+ show('Nội thất · '+s.cash+' xu',(stored?'<h3>Trong kho</h3>'+stored:'')+'<p>Chọn món để đặt thử. Chỉ trừ xu sau khi xác nhận.</p><div class="seedList">'+pieces.slice(0,14).map(([icon,name,w,d,cost],k)=>'<button '+(cost>s.cash||s.home.items.length>=80?'disabled':'')+' onclick="pickPiece(-1,'+k+')">'+icon+' '+name+'<small>'+cost+' xu · '+w+' × '+d+'</small></button>').join('')+'</div>')
 }
 function homeOptions(){
  const [name,w,d]=roomSize(),next=rooms[s.home.level+1];
@@ -209,7 +220,7 @@ function homeBar(){
  $('homeTools').innerHTML=chosen?
  '<button onclick="rotatePiece()">↻ 90°</button>'+(chosen.i>=0?'<button onclick="storePiece()">Cất kho</button>':'')+'<button onclick="cancelPiece()">Hủy</button><button class="primary" id="placeHome" onclick="commitPiece()">'+(chosen.i<0?'Mua · '+pieces[chosen.item[0]][4]+' xu':'Đặt')+'</button>':
  roomEdit?'<button onclick="shopHome()">Kho & mua</button><button onclick="undoHome()" '+(roomHistory.length?'':'disabled')+'>↶ Hoàn tác</button><button class="primary" onclick="editHome(false)">Xong</button>':
- '<button onclick="editHome(true)">Sắp xếp</button><button onclick="shopHome()">Nội thất</button><button onclick="homeOptions()">Nâng cấp</button><button class="primary" onclick="leaveHome()">Ra vườn</button>';
+ '<button id="cookLabel" onclick="kitchenMenu()">Bếp</button><button onclick="editHome(true)">Sắp xếp</button><button onclick="shopHome()">Nội thất</button><button onclick="homeOptions()">Nâng cấp</button><button class="primary" onclick="leaveHome()">Ra vườn</button>';
  $('homeHint').textContent=roomEdit?'Chọn đồ để dời · R để xoay':'Chạm sàn để đi · Chạm ghế để ngồi'
 }
 function editHome(on){
@@ -301,7 +312,7 @@ function homeHit(e){
     if(CH)playBase(CH,'idle',.24)
    },'Ngồi ghế')
   }
-  if(pt)return travel(...pt,()=>{farmer.rotation.y=Math.atan2(x-farmer.position.x,z-farmer.position.z);note(pieces[a[0]][1])},pieces[a[0]][1])
+  if(pt)return travel(...pt,()=>{farmer.rotation.y=Math.atan2(x-farmer.position.x,z-farmer.position.z);a[0]===14?kitchenMenu():note(pieces[a[0]][1])},pieces[a[0]][1])
  }
  if(walkHome(v.x,v.z))travel(v.x,v.z,()=>{},'Trong nhà')
 }

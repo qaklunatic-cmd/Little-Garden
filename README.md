@@ -1,4 +1,11 @@
-# Little Garden v2.0.6 · Tổ ấm
+# Little Garden v2.0.7 · Bếp vườn
+
+## v2.0.7 · Bếp vườn và xe nhận hàng
+
+- Thu trứng vịt hoặc gà rồi vào nhà để nhận bàn bếp. Nếu vị trí mặc định bị chiếm, mở Nội thất để đặt bếp từ kho.
+- Nấu bánh trứng (4 phút), mứt dâu táo (6 phút) hoặc súp bí cà rốt (8 phút). Bếp giữ một mẻ khi dời, cất hoặc đóng game. Nhận món tại bếp.
+- Bán từng món với giá bằng 120% giá nguyên liệu làm tròn lên hoặc giao thêm 10 xu và 1 điểm bếp. Điểm hiện dùng để ghi nhận số món đã giao.
+- Bỏ sạp. Chọn một đơn rau, nông trại hoặc món ăn mỗi chuyến. Xe đậu ngoài cổng và chạy đi sau khi giao. Chuyến tiếp theo cách 10–30 phút ngẫu nhiên, kể cả khi thoát game.
 
 [Chơi ngay](https://little-garden-fc90e.web.app/) trên trình duyệt hỗ trợ WebGL. Không cần đăng nhập. Mỗi địa chỉ và hồ sơ trình duyệt giữ vườn riêng. Bản web không tự chuyển tiến độ từ tệp trên máy. Nếu đã chơi 1.5, mở đúng đường dẫn cũ và đóng tab cũ trước khi cập nhật.
 
@@ -125,7 +132,7 @@ Mở đất và mua ruộng riêng. Từ 24 vị trí gieo, có thể nhận đ�
 
 - WASD hoặc phím mũi tên để đi theo hướng camera, giữ Shift để chạy, Space để nhảy. Có thể đi lên luống mà không làm hỏng cây.
 - Kéo chuột trái hoặc phải để xoay ngang và nghiêng. Cuộn để đổi khoảng cách. Q và R xoay từng bước 45°. C hoặc ◎ để theo nhân vật. Nút ⌂ xem toàn cảnh. Bắt đầu di chuyển sẽ tự trở về chế độ bám nhân vật.
-- E, F hoặc Enter để chăm ô gần nhân vật, chặt cây đã mua hoặc mở quầy khi đến gần. Bấm ô đất từ xa để nhân vật tự đến gần rồi thao tác.
+- E, F hoặc Enter để chăm ô gần nhân vật, chặt cây đã mua hoặc gặp xe nhận hàng khi đến gần. Bấm ô đất từ xa để nhân vật tự đến gần rồi thao tác.
 - Trên màn hình cảm ứng, dùng cần bên trái, đẩy hết để chạy, nhấn ↑ để nhảy, dùng ngón khác để xoay máy và chụm hai ngón để thu phóng.
 - Kho đồ cho phép cất hoặc đặt lại thông Noel.
 - Vòm lá mọc theo từng nhánh, độ nghiêng và chiều cao thay đổi theo cây. Lá và ngọn cỏ đung đưa theo các đợt gió. Vật cản trước máy ảnh mờ đi gần nhân vật.
@@ -134,3 +141,4 @@ Mở đất và mua ruộng riêng. Từ 24 vị trí gieo, có thể nhận đ�
 ## Mã nguồn và bản độc lập
 
 Mở index.html để chơi từ mã nguồn. Chạy `node export.cjs` để tạo Little-Garden-Play.html, có thể chép riêng tệp này và mở ngoại tuyến. Mã Three.js và giấy phép nằm trong vendor. Dữ liệu dùng khóa localStorage littleGarden.offline.v1. Xóa dữ liệu trang sẽ mất vườn.
+

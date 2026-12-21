@@ -13,7 +13,7 @@ s.feed??=2;s.shipments??=0;s.contract??=0;
 const meal=[1,3,4,7,2,3,4];
 s.layout??={};
 const origins=[[6.56,0],...Array.from({length:5},(_,i)=>[(i-2)*3.22,-11.24]),[-6.65,0],[-7.82,-3.3],[5.47,-3.25],[-4.58,3.56],[4.52,3.56],[8.1,-8.8],[-6,-8.55],[-7.55,-8.55],[-4.45,-8.55],[3.25,-4.35],[-4,-5.69],[6.76,-4.6]];
-const site=i=>s.layout[i]||(i>=108?[((i-108)%5-2)*3,-15]:i>=18?plotOrigin(i-18):origins[i]),isPlaced=i=>s.packed.includes(i)?false:i>=108?i-108<s.orchard.length:i>=18?i-18<s.plots.length:i===5?false:i<6?s.pens[i].built:i!==6||!s.stored;
+const site=i=>s.layout[i]||(i>=108?[((i-108)%5-2)*3,-15]:i>=18?plotOrigin(i-18):origins[i]),isPlaced=i=>i===15?false:s.packed.includes(i)?false:i>=108?i-108<s.orchard.length:i>=18?i-18<s.plots.length:i===5?false:i<6?s.pens[i].built:i!==6||!s.stored;
 const sizeOf=i=>{const wh=baseSize(i);return i<18&&s.turns[i]%2?wh.reverse():wh};
 const baseSize=i=>i>=108?[1.06,1.06]:i>=18+s.legacy?[.598,.598]:i>=18?[.745,.745]:i===17?[.65,.65]:i===16?[3.45,2.17]:i===15?[1.72,1.07]:i===0?[2.12,2.29]:i===5?[1.6,1.6]:i<6?[1.45,1.52]:i===6?[1.59,1.59]:i<12?[.29,.29]:i===12?[.83,.33]:[.6,.3];
 const siteDistance=i=>Math.hypot(farmer.position.x-site(i)[0],farmer.position.z-site(i)[1]);
@@ -43,9 +43,9 @@ function mixed(){
  let i=s.contract,k=s.shipments%crops.length;
  return {i,k,pay:types[i][6]+crops[k][5]+14,ok:s.pens[i].stock>0&&s.bag[k]>0}
 }
-function shipMixed(){
+function shipMixed(){if(!canShip())return;
  let {i,k,pay,ok}=mixed();if(!ok)return;
- s.bag[k]--;s.pens[i].stock--;s.cash+=pay;s.shipments++;
+ s.bag[k]--;s.pens[i].stock--;s.cash+=pay;s.shipments++;sendVan();
  for(let n=1;n<=types.length;n++){let j=(i+n)%types.length;if(s.pens[j].built){s.contract=j;break}}
  ui();ping(940);note('Giao giỏ nông trại • +'+pay+' xu')
 }
@@ -88,7 +88,7 @@ function tend(i){
  if(i>=5)return;
  const j=i,p=s.pens[i],t=herdTypes[i],[x,z]=site(j);
  if(!p.built||siteDistance(j)>3.12)return;
- if(ripePen(i)){s.pens[i].stock++;p.due=0;perform('pickup',x,z);note('+1 '+t[5]);ping(890)}
+ if(ripePen(i)){s.pens[i].stock++;if(i<2)s.cook.earned=true;p.due=0;perform('pickup',x,z);note('+1 '+t[5]);ping(890)}
  else if(!p.due&&s.feed>=t[3]){mealStarted[i]=performance.now()/1000;s.feed-=t[3];p.due=Date.now()+60000*t[4];perform('feed',x,z);note(t[5]+' sau '+t[4]+' phút');ping(630)}
  else return;
  modal.close();ui()
@@ -99,7 +99,7 @@ function drawOrders(){
  const line=(name,n,need)=>'<div class="row"><span>'+name+'</span><b class="'+(n>=need?'done':'')+'">'+n+'/'+need+'</b></div>';
  $('order').innerHTML='<div class="tabs"><button class="'+(!orderTab?'primary':'')+'" onclick="orderTab=0;ui()">Rau quả</button><button class="'+(orderTab?'primary':'')+'" onclick="orderTab=1;ui()">Nông trại'+(ok?' •':'')+'</button></div>'+
  (orderTab?'<label>GIỎ NÔNG TRẠI #'+(s.shipments+1)+'</label>'+line(crops[k][1]+' '+crops[k][2],s.bag[k],1)+line(types[i][7]+' '+types[i][5],s.pens[i].stock,1)+'<button onclick="market(shipMixed)" '+(ok?'':'disabled')+'>Giao · +'+pay+' xu</button>':'<label>ĐƠN RAU #'+(s.orders+1)+'</label>'+needs().map((n,j)=>n?line(crops[j][1]+' '+crops[j][2],s.bag[j],n):'').join('')+'<button onclick="market(deliver)" '+(ready()?'':'disabled')+'>Giao · +'+reward()+' xu</button>');
- $('herd').textContent='Chăn nuôi'+(herdTypes.some((_,j)=>ripePen(j))?' •':'');
+ orderExtras();$('herd').textContent='Chăn nuôi'+(herdTypes.some((_,j)=>ripePen(j))?' •':'');
  $('feedCount').textContent=s.feed+' cám'
 }
 // Upgrade each six-cell bed once, preserving crop objects, stored flags and newer 3x3 beds.

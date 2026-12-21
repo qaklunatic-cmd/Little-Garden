@@ -244,7 +244,7 @@ for(let layer=0;layer<3;layer++){
 const farFir=new T.PlaneGeometry(1,1,2,2),farTrunk=new T.CylinderGeometry(.29,.5,1,6);sprayMaterials.set(farFir,sprayMaterials.get(fir));farFir.userData.distant=farTrunk.userData.distant=true;
 for(let i=0;i<540;i++){
  const a=i*2.4,d=18+R()*10,h=1.4+R()*3.9,x=Math.cos(a)*d,z=Math.sin(a)*d-4;
- const y=Math.max(0,Math.pow(Math.max(0,(d-19.6)/13),1.35)*ridgeHeight(a,0)-.65);
+ if(z>8&&z<19&&Math.abs(x)<10)continue;const y=Math.max(0,Math.pow(Math.max(0,(d-19.6)/13),1.35)*ridgeHeight(a,0)-.65);
  shape(farTrunk,0x624e34,x,y+h*.32,z,.11*h,h*.83,.11*h);
  for(let j=0;j<12;j++){
   const u=j/12,b=j*2.4+a,w=h*(.52-.33*u);
@@ -261,10 +261,10 @@ function flower(x,z,c,h=.35){
 for(let i=-6;i<=6;i++){
  let x=i*2.75;
  if(i%2)pine(x,-23.7,4+R()*2);else tree(x,-23.7,3+R(),i%4?1:0);
- if(i%2)tree(x,14,3.4,i%3?0:2)
+ if(i%2)tree(x,Math.abs(x)<10?20:15,3.4,i%3?0:2)
 }
 for(let sign of [-1,1])for(let j=-8;j<7;j++){
- let z=j*2.77;
+ let z=j*2.77;if(j===4)continue;
  if(j%2)pine(sign*14,z,4+R());else tree(sign*14,z,3.6+R(),j%4?1:0)
 }
 tree(-11.92,-6.42,4.35,1);flush();const orchardTree=new T.Group();scene.add(orchardTree);tree(0,0,3.9,2);flush(orchardTree);orchardTree.position.set(site(17)[0],0,site(17)[1]);tree(9.74,-8.1,3.7,1);
@@ -383,15 +383,65 @@ for(let x of [-4.6,-5.29,-6.1]){
 
 
 flush(cottageGroup);
-// Striped fruit stall
-for(let sign of [-1,1])disk(wood,3.25+1.29*sign,1,-4.46,.14,2,.14);
-for(let i=0;i<9;i++){
- let c=i%2?0xffedbf:0x16867c,x=1.73+i*.38;
- box(c,x,1.98,-4.46,.38,.12,1.93,0,.24);ball(c,x,1.69,-3.54,.41,.44,.23)
+// Save slot 15 is retired. The truck lives outside the editable garden.
+const stallGroup=new T.Group(),van=new T.Group(),axles=[];
+let vanDeparture=-Infinity;
+scene.add(van);
+{
+ const jade=0x178778,dark=0x284347,red=0xe05636,honey=0xffb531;
+ box(0xd4a875,0,.011,10.9,31,.025,2.75);
+ for(let side of [-1,1]){
+  box(0xe1b883,0,.026,10.9+side*.67,31,.012,.32);
+  for(let i=0;i<84;i++)disk(i%3?0xc99765:0xf5d399,Math.sin(i*91)*15,.036,10.9+side*(1.28+Math.cos(i*13)*.15),.09+i%5*.055,.015,.12)
+ }
+ flush();
+ shadeAt(0,0,4.9,2.3);
+ box(dark,0,.43,0,3.96,.21,1.48);
+ box(jade,0,.75,0,4.12,.55,1.68);
+ box(cream,-.8,1.53,0,2.42,1.36,1.74);
+ box(jade,-.8,2.23,0,2.5,.14,1.83);
+ box(jade,1.04,1.21,0,1.27,.57,1.68);
+ box(0x46757b,1.04,1.68,0,1.13,.73,1.56);
+ box(cream,1.04,2.08,0,1.41,.15,1.87);
+ box(jade,1.84,1,0,.49,.44,1.63);
+ box(cream,2.09,.53,0,.19,.19,1.8);
+ for(let i=0;i<3;i++)box(dark,2.095,.71+i*.104,0,.04,.06,.73);
+ for(let sign of [-1,1]){
+  for(let x of [.48,1.6])box(jade,x,1.67,sign*.79,.1,.78,.1);
+  box(cream,.76,1.19,sign*.85,.21,.058,.05);
+  round(0xffeb88,2.08,.96,sign*.61,.19,.32,.32);
+  box(red,-2.07,.75,sign*.68,.07,.22,.18);
+  for(let j=0;j<11;j++)box(j%2?cream:honey,-1.9+j*.22,1.98,sign*.89,.22,.22,.1);
+  for(let j of [-1,1])round(red,-.8+j*.112,1.41,.88*sign,.42,.46,.085,0,0,-j*.23);
+  round(0x4d9241,-.72,1.71,.88*sign,.28,.13,.08,0,0,.45);
+  box(jade,-.8,1.05,.88*sign,2.4,.08,.04)
+ }
+ flush(van);
+ for(let x of [-1.34,1.35]){
+  const wheel=new T.Group();van.add(wheel);axles.push(wheel);wheel.position.set(x,.4,0);
+  for(let d of [-1,1]){
+   disk(0x382f34,0,0,d*.79,.79,.28,.79,0,Math.PI/2);
+   disk(cream,0,0,d*.945,.45,.05,.45,0,Math.PI/2);
+   disk(jade,0,0,d*.98,.26,.05,.26,0,Math.PI/2);
+   for(let j=0;j<4;j++)ball(honey,.16*Math.sin(j*1.57),.16*Math.cos(j*1.57),d*.976,.055,.055,.055)
+  }
+  flush(wheel)
+ }
 }
-for(let i=0;i<4;i++)box(i%2?oat:wood,3.25,.14+i*.19,-4.24,2.89,.19,1.18);
-for(let j=0;j<3;j++)for(let i=0;i<9;i++)ball([0xe94127,0xffaf18,0x83bf39][Math.floor(i/3)],2.13+i*.274,.88+R()*.11,-3.85-j*.29,.31,.34,.32);
-shadeAt(3.26,-4.2,5,3.01);const stallGroup=new T.Group(),stallBody=new T.Group();scene.add(stallGroup);stallGroup.add(stallBody);stallBody.position.set(-3.25,0,4.35);stallGroup.position.set(site(15)[0],0,site(15)[1]);flush(stallBody);
+function driveVan(now){
+ const t=Math.max(0,(now-vanDeparture)/1000),left=(s.nextVan-Date.now())/1000;
+ van.visible=!visiting&&(left<2.5||t<3);
+ if(!van.visible)return;
+ const x=2.66+(left<=0?0:t<3?2.6*t*t:-3*left*left);
+ if(left<=0&&van.position.x!==x&&!indoors&&Math.abs(farmer.position.x-2.66)<2.32&&Math.abs(farmer.position.z-10.9)<1.12){cancelTrip();farmer.position.set(0,0,10.9)}
+ van.position.set(x,0,10.9);for(const a of axles)a.rotation.z=-x/.4
+}
+function canShip(){return !visiting&&!indoors&&vanHere()&&Math.hypot(farmer.position.x,farmer.position.z-10.9)<.8}
+function market(fn){
+ if(visiting||indoors||!vanHere())return;
+ travel(0,10.9,()=>{if(canShip()){farmer.rotation.y=Math.PI/2;fn()}},'Xe nhận hàng')
+}
+
 
 const ornaments=[];
 for(let i=7;i<=14;i++){
@@ -411,16 +461,6 @@ for(let i=7;i<=14;i++){
  }
  flush(g)
 }
-flush();for(let i=0;i<3;i++){
- let x=2.38+i*.875;
- box(oat,x,.81,-3.645,.82,.26,.059);
- box(0x315143,x,.82,-3.599,.43,.172,.032);
- for(let n of [-1,1])box(wood,x+n*.39,.81,-4.18,.052,.25,1.13)
-}
-
-
-
-flush(stallBody);
 const duckPond=new T.Group();scene.add(duckPond);duckPond.position.set(site(0)[0],0,site(0)[1]);
 // Water lilies and stone bank
 shadeAt(0,0,5.1,5.36,.026);
@@ -681,11 +721,11 @@ function siteBox(name,x,y,z,w,h,d,fn){
 }
 for(let i=1;i<6;i++){let [x,z]=site(i);siteBox(types[i][1],x,.77,z,2.99,1.74,2.88,()=>visitPen(i))}
 siteBox('Ao vịt',site(0)[0],.23,site(0)[1],3.68,.59,3.9,()=>visitPen(0));
-siteBox('Quầy hàng',3.25,1,-4.35,3.32,2.21,1.99,()=>market(()=>panel()));
+siteBox('Xe nhận hàng',2.66,1,10.9,4.2,2.35,1.9,()=>market(vanMenu));
 siteBox('Nhà vườn',-3,1.73,-5.44,4.31,3.51,3.73,house);
 siteBox('Nhà vườn',-6,1.52,-6.08,2.28,2.97,2.87,house);
 function house(){if(!visiting&&!indoors&&!airborne)travel(...localSite(16,1,2.87),enterHome,'Vào nhà')}
-function market(fn){visitSite(15,()=>{const [x,z]=site(15);farmer.rotation.y=Math.atan2(x-farmer.position.x,z-farmer.position.z);fn()},'Quầy hàng')}
+
 function visitTree(){visitSite(6,()=>{panel()},'Thông Noel')}
 function visitLand(){
  const z=zones[clearedLand()];if(!z)return landMenu();
@@ -722,7 +762,7 @@ function scenePick(e){
  if(visiting)return ()=>guestTap(e);
  for(const [i,g] of groves)if(g.visible&&ray.intersectObject(g,true).length)return ()=>pickTree(i);
  for(let i=7;i<=14;i++)if(i!==12&&ray.intersectObject(ornaments[i],true).length)return null;
- let index=pick(e),hit=ray.intersectObjects(sites.filter((_,k)=>k<5?isPlaced(k+1):k<=6||cottageGroup.visible),false)[0];
+ let index=pick(e),hit=ray.intersectObjects(sites.filter((_,k)=>k<5?isPlaced(k+1):k===6?vanHere():k===5||cottageGroup.visible),false)[0];
  let obj=hit?.object.userData;
  let best=hit?.distance??Infinity;
  if(festive.visible){let h=ray.intersectObject(noel,true)[0];if(h&&h.distance<best){obj={name:'Thông Noel',fn:visitTree};best=h.distance}}
@@ -852,6 +892,7 @@ function passable(x,z){
  if(s.ground[cellKey(x,z)]==="water")return false;
  if(z< -21.55||z>12.6||Math.abs(x)>11.45)return false;
  const ax=Math.abs(x);
+ if(!visiting&&vanHere()&&Math.abs(x-2.66)<2.32&&Math.abs(z-10.9)<1.12)return false;
  if(z>9.32||z< -19.32||ax>8.94){
   if([[9.74,-8.1],[-9.85,2.7],[9.7,2.67],[-10.5,-10.2],[8.8,-6.7]].some(([a,b])=>Math.hypot(x-a,z-b)<.48))return false;
   return true
@@ -926,7 +967,7 @@ function interact(){
  let v=farmer.position;
  for(const t of timber)if(!t.btn.hidden&&v.distanceTo(t.g.position)<2.2)return cut(t);
  if(festive.visible&&siteDistance(6)<2.21)return visitTree();
- if(siteDistance(15)<2.4)return market(()=>panel());
+ if(vanHere()&&Math.hypot(farmer.position.x-2.66,farmer.position.z-10.9)<3.4)return market(vanMenu);
  if(Math.hypot(v.x-localSite(16,1,2)[0],v.z-localSite(16,1,2)[1])<1.46)return house();
  for(let i=0;i<6;i++)if(isPlaced(i)&&siteDistance(i)<(i?2.63:2.91))return visitPen(i);
  let best=2.15,index=-1;
@@ -1273,15 +1314,14 @@ function syncHouse(){
 
 function syncFurniture(){
  syncHouse();renderGround();orchardTree.visible=isPlaced(17);
- const [x,z]=site(15);
- sites[6].rotation.y=turnAngle(15);sites[6].position.set(x,1,z);sites[6].updateMatrixWorld();
+
  const key=JSON.stringify([s.layout,s.turns,s.packed,s.ground,s.plots.length])+s.pens.map(p=>+p.built).join('')+s.stored;
  if(meadow.userData.key===key)return;
  meadow.userData.key=key;
  for(const m of meadow.children)m.dispose?.();
  meadow.clear();const old=rand;rand=75294;
  for(let j=0;j<900;j++){
-  const x=R()*27-13.5,z=9.45+R()*5;
+  const x=R()*27-13.5,z=9.45+R()*5;if(Math.abs(z-10.9)<1.42)continue;
   if(Math.abs(x)<.93)continue;
   tuft(x,z,.13+R()*.17);if(j%12===0)flower(x,z,j%2?cream:0xffbc39,.32)
  }
@@ -1307,7 +1347,7 @@ const meadow=new T.Group();scene.add(meadow);
 
 
 for(let i=0;i<18;i++)if(i!==5)(i===0?duckPond:i<6?pens3D[i].g:i===6?festive:i===15?stallGroup:i===16?houseRoot:i===17?orchardTree:ornaments[i]).rotation.y=turnAngle(i);syncFurniture();let prev=performance.now();
-function tick(now){
+function tick(now){driveVan(now);
  let idleDelta=Math.max(0,(now-prev)/1000),dt=Math.min(idleDelta,.12);prev=now;
  if(!indoors){petTick(dt,now/1000);drift(now);animateStock(now*.001)}remoteTick(dt);
  if(sitting&&[...keys].some(k=>['a','d','s','w','arrowleft','arrowright','arrowup','arrowdown'].includes(k))||sitting&&Math.hypot(stick.x,stick.y)>.05)standUp();
@@ -1353,6 +1393,10 @@ function tick(now){
  skyTick(dt,now);r.render(scene,cam);requestAnimationFrame(tick)
 }
 requestAnimationFrame(tick)
+
+
+
+
 
 
 
