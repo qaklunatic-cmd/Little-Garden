@@ -1,5 +1,13 @@
 # Little Garden · Nhật ký thay đổi
 
+## 1.9 · Vườn tự thiết kế
+
+- Phủ cỏ và hoa ở bãi sau, thêm công cụ vẽ cỏ, hoa và đường đi trên phần đất đã mở.
+- Di chuyển nhà, quầy, cây, đồ trang trí, chuồng và từng ô trồng. Trạng thái đất, cây và đồng hồ đi cùng ô. Lưu bố cục trên máy và đồng bộ khi bật Firebase.
+- Chạm ghế để ngồi với cả ba nhân vật. Bấm Đứng dậy hoặc di chuyển để rời ghế.
+- Đất trống → xới → gieo → tưới → lớn dần → thu hoạch. Cà rốt và bí dùng pick_fruit_low. Năm cây còn lại dùng pick_fruit_med. Dành pick_fruit_high cho cây ăn quả.
+- Lúa mì miễn phí, 1 phút, bán 4 xu. Cà rốt giá 1 xu, 2 phút, bán 7 xu. Cây đang trồng giữ thời gian đã lưu.
+
 ## 1.8 · Chung tay chăm vườn
 
 - Khi chủ vườn online, khách có thể tưới cây khô và cho vật nuôi ăn. Máy chủ vườn kiểm tra trạng thái và trừ cám của vườn một lần mỗi lứa.

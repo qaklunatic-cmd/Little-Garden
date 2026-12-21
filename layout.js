@@ -1,8 +1,8 @@
 'use strict';
-const furnishingNames=[...types.map(t=>t[0]+' '+t[1]),'🎄 Thông Noel',...Array.from({length:5},(_,j)=>'🏮 Đèn vườn '+(j+1)),'🪑 Ghế gỗ','🌺 Bồn hoa hồng','🪻 Bồn hoa tím'];
-const objectAt=i=>i===0?duckPond:i<6?pens3D[i].g:i===6?festive:ornaments[i];
+const furnishingNames=[...types.map(t=>t[0]+' '+t[1]),'🎄 Thông Noel',...Array.from({length:5},(_,j)=>'🏮 Đèn vườn '+(j+1)),'🪑 Ghế gỗ','🌺 Bồn hoa hồng','🪻 Bồn hoa tím','⛱ Quầy nông sản','🏡 Nhà vườn','🌳 Cây bóng mát',...Array.from({length:36},(_,i)=>'Ô ruộng '+(i+1))];
+const objectAt=i=>i>=18?plotGroups[i-18]:i===17?orchardTree:i===16?houseRoot:i===15?stallGroup:i===0?duckPond:i<6?pens3D[i].g:i===6?festive:ornaments[i];
 function layoutMenu(){
- show('Bố trí vườn','<p>Chọn món muốn chuyển, rồi chạm hoặc kéo trên bản đồ. Di chuyển miễn phí.</p><button class="primary" onclick="ranchMenu(\'build\')">＋ Xây chuồng & ao</button>'+furnishingNames.map((n,i)=>i<6&&!isPlaced(i)?'':'<div class="row">'+n+'<button onclick="startLayout('+i+')">'+(isPlaced(i)?'Di chuyển':'Đặt lại')+'</button></div>').join(''))
+ show('Xây dựng & sắp xếp','<div class="jump"><button onclick="paintMode(&quot;grass&quot;)">🌱 Cỏ</button><button onclick="paintMode(&quot;flowers&quot;)">🌼 Hoa</button><button onclick="paintMode(&quot;road&quot;)">Lối đi</button><button onclick="ranchMenu(&quot;build&quot;)">Xây chuồng</button></div><p>Chọn trên bản đồ hoặc chọn tên bên dưới. Mỗi ô ruộng giữ nguyên cây khi di chuyển.</p><button class="primary" onclick="chooseFurniture()">Chọn trực tiếp trên bản đồ</button>'+furnishingNames.map((n,i)=>!isPlaced(i)&&i!==6?'':'<div class="row">'+n+'<button onclick="startLayout('+i+')">'+(isPlaced(i)?'Di chuyển':'Đặt lại')+'</button></div>').join(''))
 }
 function ports(i){
  const [x,z]=site(i),[w,h]=sizeOf(i);
@@ -19,24 +19,24 @@ const frameLine=new T.LineSegments(new T.EdgesGeometry(stamp.geometry),new T.Lin
 frameLine.renderOrder=501;stamp.add(frameLine);
 function locationError(i,x,z){
  const [w,h]=sizeOf(i),over=(a,b,c,d)=>Math.abs(x-a)<w+c&&Math.abs(z-b)<h+d;
- if(Math.abs(x)+w>8.69||z-h< -18.87||z+h>4.04)return 'Đặt trong hàng rào chính';
- if(over(-4,-5.69,3.55,2.35)||over(3.25,-4.43,1.88,1.15)||over(6.76,-4.6,.72,.72)||beds.some(([a,b])=>over(a,b,1.82,2.52)))return 'Vướng nhà, cây hoặc luống';
- if(over(0,.6,.42,4)||over(0,-2.91,8.5,.34)||over(0,-6.31,.39,3.24)||over(0,3.25,4,.26))return 'Chừa đường đi cho nhân vật';
- if(over(farmer.position.x,farmer.position.z,.27,.27))return 'Nhân vật đang đứng ở đây';
- for(let j=0;j<15;j++)if(i!==j&&isPlaced(j)&&over(...site(j),...sizeOf(j)))return 'Vướng '+furnishingNames[j];
+ if(!withinGarden(x,z,w,h))return 'Cần đất đã mở';
+ if(i<18&&(over(0,1.85,.42,1.37)||over(farmer.position.x,farmer.position.z,.27,.27)))return 'Chừa chỗ đứng và lối vào';
+ if(i<18&&over(0,3.25,8.5,.24))return 'Chừa lối mở vườn';
+ for(let j=0;j<18+s.plots.length;j++)if(i!==j&&isPlaced(j)&&over(...site(j),...sizeOf(j)))return 'Vướng '+furnishingNames[j];
  return ''
 }
 function previewAt(x,z){
  const p=placement,{i}=p,g=objectAt(i);
  p.x=x;p.z=z;g.position.set(x,0,z);
+ if(i>=18){soil[i-18].position.set(x,.15,z);plants[i-18]?.position.set(x,.27,z)}
  stamp.position.set(x,.3,z);p.error=locationError(i,x,z);
  stamp.material.color.set(p.error?0xff3737:0x4cee92);
  $('locationHint').textContent=p.error||'Chạm hoặc kéo để đổi vị trí';
  $('placeBtn').disabled=!!p.error
 }
-function layoutCamera(){inspect(0,-6.1,Math.max(30*innerHeight/Math.max(120,innerHeight-90),20/cam.aspect),0,1.555)}
+function layoutCamera(){inspect(0,-4.35,Math.max(36*innerHeight/Math.max(120,innerHeight-90),20/cam.aspect),0,1.555)}
 function startLayout(i){
- if(i===5||visiting)return;
+ if(i===5||visiting)return;standUp();
  if(cutting||airborne)return note('Hãy đợi nhân vật dừng lại');
  modal.close();cancelTrip();keys.clear();stick.x=stick.y=0;
  placement={i,view:{...view},goal:goalPoint.clone()};
@@ -51,8 +51,8 @@ function stopLayout(){
  if(!placement)return;
  const {i,view:v,goal}=placement,[x,z]=site(i),g=objectAt(i);
  g.position.set(x,0,z);g.visible=isPlaced(i);
- stamp.visible=false;placement=null;document.body.classList.remove('editing');$('designer').hidden=true;
- Object.assign(view,v);goalPoint.copy(goal);updateCamera(1)
+ stamp.visible=false;placement=null;$('placeBtn').hidden=false;document.body.classList.remove('editing');$('designer').hidden=true;
+ renderGround();if(i>=18)refresh();$('placeBtn').textContent='Đặt ở đây';Object.assign(view,v);goalPoint.copy(goal);updateCamera(1)
 }
 // Validate all service points on the proposed map before committing a change.
 function checkLayout(i,x,z){
@@ -69,13 +69,14 @@ function checkLayout(i,x,z){
    }
   }
   const reach=([a,b])=>passable(a,b)&&seen.has(Math.round(a*4)*128+Math.round(b*4)/4);
-  if(!reach([farmer.position.x,farmer.position.z])||!reach([-3,-2.82])||!reach([3.25,-2.98]))return false;
+  if(!reach([farmer.position.x,farmer.position.z])||!reach([site(16)[0]+1,site(16)[1]+2.87])||!ports(15).some(reach)||!reach([site(12)[0],site(12)[1]-.82]))return false;
   for(let j=0;j<=6;j++)if(isPlaced(j)&&!ports(j).some(reach))return false;
-  return i>6||ports(i).filter(reach)
+  if(s.plots.some((_,j)=>!reach(site(j+18))))return false;return i>6||ports(i).filter(reach)
  }finally{s.layout=layout;s.stored=stored;if(i<6)s.pens[i].built=built}
 }
 function confirmLayout(){
- if(!placement||placement.error)return;
+ if(placement?.paint){s.ground=placement.draft;stopLayout();syncFurniture();ui();note('Đã lưu mặt vườn');return}
+ if(!placement||placement.selecting||placement.error)return;
  const {i,x,z}=placement,options=checkLayout(i,x,z);
  if(!options){$('locationHint').textContent='Cần chừa lối đi rộng hơn';return}
  const build=i<6&&!isPlaced(i);
@@ -84,7 +85,7 @@ function confirmLayout(){
   if(i===6)s.stored=false;
   s.layout[i]=[x,z];let g=objectAt(i);g.position.set(x,0,z);g.visible=true;
   if(i<6){let box=sites[i?i-1:5];box.position.set(x,box.position.y,z);box.updateMatrixWorld()}
-  ui();ping(840);note('Đã đặt '+furnishingNames[i])
+  syncFurniture();refresh();ui();ping(840);note('Đã đặt '+furnishingNames[i])
  }
  stopLayout();
  if(build){let p=options.find(([a,b])=>passable(a,b)&&pathTo(a,b).length);if(p)travel(...p,commit,types[i][1]);else note('Không có lối đi')}
@@ -97,6 +98,17 @@ function placePointer(e){
  if(e.type==='pointermove'&&!e.buttons)return;
  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);
  let v=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3());
+ if(placement.paint){brushAt(v);return}
+ if(placement.selecting){
+  if(e.type==='pointerup'){
+   const hitPlot=ray.intersectObjects(soil,false)[0];if(hitPlot){const n=soil.indexOf(hitPlot.object);stopLayout();startLayout(n+18);return}
+   const items=furnishingNames.map((_,i)=>i).filter(i=>isPlaced(i));
+   const hits=items.map(i=>[i,ray.intersectObject(objectAt(i),true)[0]?.distance??Infinity]).sort((a,b)=>a[1]-b[1]);
+   const i=hits[0][1]<Infinity?hits[0][0]:items.find(j=>blocks(j,v.x,v.z));
+   if(i!==undefined){stopLayout();startLayout(i)}
+  }
+  return
+ }
  if(v)previewAt(Math.round(v.x*4)/4,Math.round(v.z*4)/4)
 }
 for(const type of ['pointerdown','pointermove','pointerup'])window.addEventListener(type,placePointer,true);
@@ -106,6 +118,12 @@ window.addEventListener('keydown',e=>{
  if(!placement)return;
  e.stopImmediatePropagation();if(e.key==='Escape')stopLayout();
  else if(e.key==='Enter'){e.preventDefault();confirmLayout()}
- else if(e.key.startsWith('Arrow')){e.preventDefault();previewAt(placement.x+.25*((e.key==='ArrowRight')-(e.key==='ArrowLeft')),placement.z+.25*((e.key==='ArrowDown')-(e.key==='ArrowUp')))}
+ else if(!placement.paint&&!placement.selecting&&e.key.startsWith('Arrow')){e.preventDefault();previewAt(placement.x+.25*((e.key==='ArrowRight')-(e.key==='ArrowLeft')),placement.z+.25*((e.key==='ArrowDown')-(e.key==='ArrowUp')))}
 },true);
 
+
+function chooseFurniture(){
+ startLayout(12);if(!placement)return;
+ placement.selecting=true;stamp.visible=false;$('placeBtn').hidden=true;
+ $('itemName').textContent='Sắp xếp vườn';$('locationHint').textContent='Chạm ô ruộng, nhà, cây hoặc đồ vật'
+}

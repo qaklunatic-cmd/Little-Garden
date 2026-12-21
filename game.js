@@ -1,10 +1,10 @@
 'use strict';
 const $=id=>document.getElementById(id), modal=$('modal'), KEY='littleGarden.offline.v1';
 const crops=[
- ['carrot','🥕','Cà rốt',0,1,4],
+ ['carrot','🥕','Cà rốt',1,2,7],
  ['tomato','🍅','Cà chua',3,5,14],
  ['straw','🍓','Dâu tây',5,8,18],
- ['pumpkin','🎃','Bí ngô',8,15,32],['wheat','🌾','Lúa mì',1,2,7],['corn','🌽','Ngô',3,4,12],['soy','🫛','Đậu nành',4,6,16]
+ ['pumpkin','🎃','Bí ngô',8,15,32],['wheat','🌾','Lúa mì',0,1,4],['corn','🌽','Ngô',3,4,12],['soy','🫛','Đậu nành',4,6,16]
 ];
 const offers=[[3,0,0,0],[2,2,0,0],[0,2,2,0],[2,0,0,2],[0,0,3,3],[0,0,0,0,3,1,0],[1,0,0,0,0,1,2],[2,2,2,2]];
 const upgrades=[['Bình tưới đôi','Tưới cả hai ô liền kề trong cùng luống.',40],['Phân hữu cơ','Giảm 25% thời gian trồng.',105],['Giỏ lớn','Mỗi ô cho thêm một nông sản.',185]];
@@ -46,7 +46,9 @@ function toggleNoel(){
  modal.close();visitSite(6,()=>{s.stored=true;festive.visible=false;ui();note('Đã cất thông Noel vào kho')},'Thông Noel')
 }
 
-let seed=0,timer,audio;
+s.ground??={};s.tilled??=s.plots.map(Boolean);
+const harvestClip=k=>[0,3].includes(k)?'pick_fruit_low':k>=7?'pick_fruit_high':'pick_fruit_med';
+let seed=4,timer,audio;
 const duration=k=>crops[k][4]*60000*(s.gear[1]?.75:1);
 const ripe=p=>!!p&&p.finish!=null&&Date.now()>=p.finish;
 const remaining=p=>Math.max(0,p.finish==null?p.left:p.finish-Date.now());
@@ -61,7 +63,7 @@ for(const p of s.plots)if(p&&p.left==null){
 }
 function stageOf(p){return !p?-1:ripe(p)?5:Math.min(4,Math.floor(5*(1-remaining(p)/p.total)+.00001))}
 function seedMenu(plot=-1){
- show('Trồng cây','<p>Tưới một lần sau khi gieo. Cây tự lớn kể cả khi đóng game.</p><div class="seedList">'+crops.map(([key,icon,name,cost],k)=>'<button onclick="choose('+k+','+plot+')" '+(cost>s.cash?'disabled':'')+'>'+icon+' '+name+'<small>'+(cost?cost+' xu':'Miễn phí')+' · '+timeLabel(duration(k))+'</small></button>').join('')+'</div><small>Thời gian tính theo phút và giây · 🪙 '+s.cash+' xu</small>')
+ show('Trồng cây','<p>Xới đất trước khi gieo, sau đó tưới một lần. Cây tự lớn kể cả khi đóng game.</p><div class="seedList">'+crops.map(([key,icon,name,cost],k)=>'<button onclick="choose('+k+','+plot+')" '+(cost>s.cash?'disabled':'')+'>'+icon+' '+name+'<small>'+(cost?cost+' xu':'Miễn phí')+' · '+timeLabel(duration(k))+'</small></button>').join('')+'</div><small>Thời gian tính theo phút và giây · 🪙 '+s.cash+' xu</small>')
 }
 const needs=()=>offers[s.orders%offers.length],ready=()=>needs().every((n,k)=>s.bag[k]>=n);
 const reward=()=>10+needs().reduce((v,n,k)=>v+n*(crops[k][5]+2),0);
@@ -89,20 +91,24 @@ let selectedSeed=false;
 function choose(k,plot=-1){seed=k;selectedSeed=true;modal.close();ping(420+60*k);ui();if(plot>=0)goPlot(plot)}
 function hint(i=-1){
  if(visiting)return;
- let p=s.plots[i], t=ready()?'Đủ hàng rồi! Bấm Giao để nhận xu.':s.plots.some(ripe)?'Bấm cây có giỏ để thu hoạch':s.plots.some(p=>p&&!p.wet)?'Bấm ô có bình tưới để tưới':s.plots.includes(null)?'Chọn hạt rồi bấm ô đất trống để gieo':'Cây đang lớn';
+ let p=s.plots[i], t=ready()?'Đủ hàng rồi! Bấm Giao để nhận xu.':s.plots.some(ripe)?'Bấm cây có giỏ để thu hoạch':s.plots.some(p=>p&&!p.wet)?'Bấm ô có bình tưới để tưới':s.plots.includes(null)?'Bấm đất trống để xới, rồi gieo hạt':'Cây đang lớn';
  if(herdTypes.some((_,j)=>ripePen(j)))t='Vật nuôi đã có sản phẩm • Mở Chăn nuôi';if(clearing())t='Chạm 🪓 để chặt cây và mở luống mới';
- if(i>=0)t=p?crops[p.k][2]+' • '+(ripe(p)?'Thu hoạch':(p.wet?'Đã tưới':'Bấm để tưới')+' · còn '+timeLabel(remaining(p))) :!selectedSeed?'Trồng cây': 'Gieo '+crops[seed][2]+' · '+crops[seed][3]+' xu';
+ if(i>=0)t=p?crops[p.k][2]+' • '+(ripe(p)?'Thu hoạch':(p.wet?'Đã tưới':'Bấm để tưới')+' · còn '+timeLabel(remaining(p))) :!s.tilled[i]?'Xới đất':!selectedSeed?'Trồng cây': 'Gieo '+crops[seed][2]+' · '+crops[seed][3]+' xu';
  $('hint').textContent=t
 }
 function act(i){
  const p=s.plots[i];let clip='plant';
  if(!p){
-  if(s.cash<crops[seed][3])return note('Thiếu xu • Cà rốt luôn miễn phí');
+  if(!s.tilled[i]){s.tilled[i]=true;animateFarmer(i,'dig');refresh();ui();note('Đất đã xới · chọn hạt để gieo');return}
+  if(s.cash<crops[seed][3])return note('Thiếu xu • Lúa mì luôn miễn phí');
   s.cash-=crops[seed][3];s.plots[i]={k:seed,left:duration(seed),total:duration(seed),wet:false};if(wetNow())water(s.plots[i]);ping(390)
  }else if(ripe(p)){
-  let n=s.gear[2]?2:1;s.bag[p.k]+=n;s.plots[i]=null;clip='harvest';note('+'+n+' '+crops[p.k][1]+' vào kho');ping(850)
+  let n=s.gear[2]?2:1;s.bag[p.k]+=n;s.plots[i]=null;s.tilled[i]=false;clip=harvestClip(p.k);note('+'+n+' '+crops[p.k][1]+' vào kho');ping(850)
  }else if(!p.wet){
-  water(p);clip='water';let q=s.plots[i^1];if(s.gear[0]&&q&&!ripe(q))water(q);ping(620)
+  water(p);clip='water';if(s.gear[0]){
+   const v=soil[i].position,j=s.plots.findIndex((p,j)=>p&&!p.wet&&!ripe(p)&&soil[j].position.distanceTo(v)<1.7);
+   if(j>=0)water(s.plots[j])
+  };ping(620)
  }else return note('Còn '+timeLabel(remaining(p))+' để thu hoạch');
  animateFarmer(i,clip);refresh();ui();hint(i)
 }
@@ -128,7 +134,7 @@ function show(title,html){if(typeof cancelTrip==='function'&&!cutting)cancelTrip
  modal.innerHTML='<button class="close" onclick="modal.close()">×</button><h2>'+title+'</h2>'+html;if(!modal.open)modal.showModal()
 }
 function panel(mode){
- if(mode==='help')return show('Chăm vườn','<p>Chọn Chăn nuôi → Xây dựng để tự chọn đất. Bấm ✥ để chuyển chuồng, ao và đồ trang trí. Xay nông sản làm cám, cho ăn rồi chờ đồng hồ đếm hết để thu sản phẩm. Giao giỏ ở thẻ Nông trại. Đi bộ hoặc Esc để hủy đường đi.</p><p><b>WASD / phím mũi tên</b> để đi, Shift để chạy, Space để nhảy. Q / R xoay 45°. E / F thao tác gần bạn.</p><p><b>⌂</b> xem toàn vườn, <b>◎</b> hoặc C theo nhân vật. Trên màn hình cảm ứng, dùng cần trái, vuốt để xoay, chụm hai ngón để thu phóng. Bấm đồng hồ để đổi giờ và thời tiết. Mở Kho để cất hoặc đặt lại thông Noel.</p><p>1. Xem đơn hàng. Bấm Trồng cây để chọn hạt rồi bấm ô trống. Giá hạt được trừ khi gieo.</p><p>2. Bấm ô có bình tưới để tưới. Cây tự lớn theo phút sau khi tưới. Mưa và giông tự tưới cây.</p><p>3. Bấm ô có giỏ để thu hoạch. Giao đơn được thưởng thêm xu. Bán hàng dư trong kho để mua nâng cấp.</p><p>Bấm Mở vườn để mua đất. Chạm 🪓 để chặt cây trên đất đã mua. Kéo chuột để xoay và nghiêng, cuộn để thu phóng. Từ 24 ô có đơn sỉ thay đơn thường và có thể giữ ô nửa giây để tưới cả luống bằng bình đôi.</p><small>'+(saved?'Tự lưu trên trình duyệt này.':'Trình duyệt đang chặn lưu tiến độ.')+'</small>');
+ if(mode==='help')return show('Chăm vườn','<p>Bấm Xây dựng để vẽ lối đi, trồng cỏ, di chuyển nhà, ô ruộng, quầy, ao và đồ trang trí. Chạm ghế để ngồi. Chọn Đứng dậy hoặc đi tiếp để rời ghế. Xay nông sản làm cám, cho ăn rồi chờ đồng hồ đếm hết để thu sản phẩm. Giao giỏ ở thẻ Nông trại. Đi bộ hoặc Esc để hủy đường đi.</p><p><b>WASD / phím mũi tên</b> để đi, Shift để chạy, Space để nhảy. Q / R xoay 45°. E / F thao tác gần bạn.</p><p><b>⌂</b> xem toàn vườn, <b>◎</b> hoặc C theo nhân vật. Trên màn hình cảm ứng, dùng cần trái, vuốt để xoay, chụm hai ngón để thu phóng. Bấm đồng hồ để đổi giờ và thời tiết. Mở Kho để cất hoặc đặt lại thông Noel.</p><p>1. Xem đơn hàng. Bấm ô trống để xới, chọn hạt rồi bấm ô đã xới để gieo. Giá hạt được trừ khi gieo.</p><p>2. Bấm ô có bình tưới để tưới. Cây tự lớn theo phút sau khi tưới. Mưa và giông tự tưới cây.</p><p>3. Bấm ô có giỏ để thu hoạch. Giao đơn được thưởng thêm xu. Bán hàng dư trong kho để mua nâng cấp.</p><p>Bấm Mở vườn để mua đất. Chạm 🪓 để chặt cây trên đất đã mua. Kéo chuột để xoay và nghiêng, cuộn để thu phóng. Từ 24 ô có đơn sỉ thay đơn thường và có thể giữ ô nửa giây để tưới cả luống bằng bình đôi.</p><small>'+(saved?'Tự lưu trên trình duyệt này.':'Trình duyệt đang chặn lưu tiến độ.')+'</small>');
  show('Kho • '+s.cash+' xu','<div class="jump"><button onclick="ranchMenu(&quot;store&quot;)">Sản phẩm</button><button onclick="ranchMenu(&quot;feed&quot;)">Xay cám</button></div><div class="row"><span>🎄 Thông Noel<small>'+(s.stored?'Trong kho':'Trong vườn')+'</small></span><button onclick="toggleNoel()">'+(s.stored?'Đặt lại':'Cất vào kho')+'</button></div>'+crops.map((c,k)=>'<div class="row"><span>'+c[1]+' '+c[2]+' × '+s.bag[k]+'</span><button onclick="sell('+k+')" '+(s.bag[k]?'':'disabled')+'>Bán 1 · '+c[5]+' xu</button></div>').join('')+'<h3>'+(s.gear.every(Boolean)?'🏆 Vườn đã nâng cấp tối đa':'Nâng cấp vườn')+'</h3>'+upgrades.map(([name,desc,cost],i)=>'<div class="row"><span>'+name+'<small>'+desc+'</small></span><button style="white-space:nowrap" onclick="buy('+i+')" '+(s.gear[i]||s.cash<cost?'disabled':'')+'>'+(s.gear[i]?'✓':cost+' xu')+'</button></div>').join(''))
 }
 function sell(k){if(s.bag[k]){s.bag[k]--;s.cash+=crops[k][5];ping();ui();panel()}}
@@ -156,7 +162,7 @@ function purchase(k){
  ui();refresh();focusZone(k);note('Đã mua '+z[0]+' • Chạm 🪓 để chặt cây');ping(790)
 }
 function openBed(){
- s.plots.push(...Array(6).fill(null));ui();refresh();overview();ping(950);
+ s.plots.push(...Array(6).fill(null));s.tilled.push(...Array(6).fill(false));ui();refresh();overview();ping(950);
  note('Mở '+zones[s.land-1][0]+' • +6 ô mới!')
 }
 function finishCut(k,j){

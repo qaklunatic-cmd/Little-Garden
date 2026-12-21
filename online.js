@@ -50,8 +50,10 @@ function decodeGarden(body,guest=false){
  const check=x=>{if(!x)throw Error('!Bản vườn không đúng định dạng')};
  const int=(x,max=1e15)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
  check(v&&typeof v.stored==='boolean'&&int(v.land,4)&&Array.isArray(v.plots)&&[12,18,24,30,36].includes(v.plots.length)&&Array.isArray(v.pens)&&v.pens.length===7);
+ v.ground??={};v.tilled??=v.plots.map(Boolean);
+ check(Array.isArray(v.tilled)&&v.tilled.length<=36&&Object.entries(v.ground).every(([k,t])=>/^-?[0-9]{1,2},-?[0-9]{1,2}$/.test(k)&&['road','grass','flowers'].includes(t)));
  check(Array.isArray(v.cuts)&&v.cuts.every(k=>int(k,2))&&typeof v.weather==='string'&&Object.hasOwn(climate,v.weather)&&int(v.skyStart)&&Number.isFinite(v.nextWeather)&&int(v.day)&&int(v.dayStart));
- check(v.layout&&Object.entries(v.layout).every(([i,p])=>/^([0-9]|1[0-4])$/.test(i)&&Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Math.abs(p[0])<9&&p[1]>=-19&&p[1]<=5));
+ check(v.layout&&Object.entries(v.layout).every(([i,p])=>/^([0-9]|[1-4][0-9]|5[0-3])$/.test(i)&&Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Math.abs(p[0])<9&&p[1]>=-19&&p[1]<=9));
  for(const p of v.plots)if(p!==null)check(p&&int(p.k,6)&&Number.isFinite(p.total)&&p.total>0&&Number.isFinite(p.left)&&(p.finish==null||Number.isFinite(p.finish)));
  for(const p of v.pens)check(p&&typeof p.built==='boolean'&&int(p.due)&&int(p.stock));
  if(!guest){
@@ -61,8 +63,8 @@ function decodeGarden(body,guest=false){
  return v
 }
 function publicBody(){
- const {land,cuts,stored,layout,weather,skyStart,nextWeather,day,dayStart,plots,pens}=s;
- return JSON.stringify({ticket:social.ticket,rations:s.feed,land,cuts,stored,layout,weather,skyStart,nextWeather,day,dayStart,plots,pens:pens.map(({built,due})=>({built,due,stock:0}))})
+ const {land,cuts,stored,ground,tilled,layout,weather,skyStart,nextWeather,day,dayStart,plots,pens}=s;
+ return JSON.stringify({ticket:social.ticket,rations:s.feed,ground,tilled,land,cuts,stored,layout,weather,skyStart,nextWeather,day,dayStart,plots,pens:pens.map(({built,due})=>({built,due,stock:0}))})
 }
 function remember(key,rev,body){
  keepLocal('key',key);keepLocal('rev',rev);keepLocal('base',body);
@@ -252,15 +254,15 @@ function applyVisit(data){
   if(code[0]==='w'?v.plots[j]?.wet:v.pens[j]?.due){social.help=null;note('Đã giúp bạn chăm vườn!');ping(810)}
  }
  // Assign only allowed fields; never load a visitor's wallet, inventory or settings.
- for(const k of ['land','cuts','stored','layout','weather','skyStart','nextWeather','day','dayStart','plots','pens'])s[k]=v[k];
+ for(const k of ['land','cuts','stored','ground','tilled','layout','weather','skyStart','nextWeather','day','dayStart','plots','pens'])s[k]=v[k];
  $('gardenName').textContent='Vườn của '+cleanName(data.name);
- for(let i=0;i<15;i++){
+ for(let i=0;i<18;i++){
   const [x,z]=site(i),g=objectAt(i);
   if(i>0&&i<6&&isPlaced(i))populate(i);
   g.position.set(x,0,z);g.visible=isPlaced(i);
   if(i<6){let hit=sites[i?i-1:5];hit.position.set(x,hit.position.y,z);hit.updateMatrixWorld()}
  }
- refresh();ui();
+ syncFurniture();if(sitting&&siteDistance(12)>1.2)standUp();refresh();ui();
  if(!passable(farmer.position.x,farmer.position.z)){cancelTrip();farmer.position.set(0,0,1)}
  if(!social.entered){social.entered=true;farmer.position.set(0,0,2.8);listenRoom(visitCode);note('Chạm cây để tưới · Chạm chuồng hoặc ao để cho ăn')}
 }
@@ -270,7 +272,7 @@ async function registerPresence(){
 function sendPose(){
  if(!social.me||!social.connected||!(social.host||social.entered))return;
  const f=farmer.position,round=n=>Math.round(n*100)/100;
- const data={x:round(f.x),y:round(f.y),z:round(f.z),a:round(farmer.rotation.y%(2*Math.PI)),avatar:s.avatar,name:(social.wave>Date.now()?'👋 ':'')+profileName()};
+ const data={x:round(f.x),y:round(f.y),z:round(f.z),a:round(farmer.rotation.y%(2*Math.PI)),avatar:s.avatar,name:(sitting?'🪑 ':social.wave>Date.now()?'👋 ':'')+profileName()};
  if(visiting&&social.help)data.help=social.help;
  const body=JSON.stringify(data);
  if(body===social.lastSent&&Date.now()-social.lastTime<25000)return;
@@ -313,7 +315,7 @@ function remoteTick(dt){
   g.position.x+=(d.x-g.position.x)*k;g.position.z+=(d.z-g.position.z)*k;g.position.y+=(d.y-g.position.y)*k;
   const angle=d.a-g.rotation.y;g.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*k;
   playBase(c,d.name.startsWith('👋')&&c.clips.emote_wave?'emote_wave':dist>.52?'run':dist>.06?'walk':'idle',.15);
-  c.mixer.update(dt);c.updateHands?.(dt)
+  c.mixer.update(dt);c.updateHands?.(dt);groupSeat(c,d,dt)
  }
 }
 async function connectGarden(){
@@ -391,3 +393,8 @@ function applyHelp(data){
  refresh();ui();note(cleanName(data.name)+(code[0]==='w'?' đã tưới cây':' đã cho ăn'));ping(720)
 }
 
+
+function groupSeat(c,d,dt){
+ c.seated=T.MathUtils.clamp((c.seated||0)+(d.name.startsWith('🪑')?1:-1)*dt*2.45,0,1);
+ poseSeat(c,c.seated,performance.now()*.001)
+}

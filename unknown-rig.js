@@ -46,7 +46,7 @@ function buildUnknown(g){
   root.scale.setScalar(CHAR_H/1.12);
   holder.scale.setScalar(1/root.scale.x);
   const mixer=new T.AnimationMixer(root), clips={};
-  const actions=['idle','walk','run','jump','dance','chop','build','dig','harvest','pickup','plant','water','feed','pet_play',
+  const actions=['idle','walk','run','jump','dance','chop','build','dig','harvest','pick_fruit_low','pick_fruit_med','pick_fruit_high','pickup','plant','water','feed','pet_play',
     'emote_wave','emote_happy','emote_clap','emote_surprised','emote_think','emote_sad','emote_angry','emote_tired','swim','tread'];
   for(const name of actions){
     const duration=name==='run'?.48:name==='walk'?.75:name==='swim'?1.5:name==='tread'?1.6:name==='idle'?2.4:name==='jump'?.8:1.15;
@@ -85,6 +85,11 @@ function buildUnknown(g){
         lean=.12*pulse; r[2]+=.25*pulse; r[1]+=.13*s;
         l[2]+=.09*pulse;
       }
+      if(name.startsWith('pick_fruit_')){
+       const low=name.endsWith('low'),high=name.endsWith('high');
+       lean=(low?.69:high?-.12:.28)*pulse;bob=(low?-.18:high?.14:-.04)*pulse;
+       r=[-.29,.06+(low?-.35:high?.65:.04)*pulse,.13+.43*pulse]
+      }
       times.push(u*duration); positions.push(0,.48+bob,0);
       const q=new T.Quaternion().setFromEuler(new T.Euler(lean,0,tilt));
       rotations.push(q.x,q.y,q.z,q.w); right.push(...r); left.push(...l);
@@ -101,7 +106,7 @@ function buildUnknown(g){
   const c={root,mixer,clips,holder,bones:{},base:null,act:null,actEnd:0,sw:null,gs:{walk:.8,run:1.9}};
   // Hands are only shown for gestures and interactions that use them.
   const both=new Set(['swim','tread','emote_clap','emote_happy','emote_surprised','dance','feed','pet_play','water','plant']);
-  const right=new Set(['emote_wave','emote_think','chop','build','dig','harvest','pickup']);
+  const right=new Set(['emote_wave','emote_think','chop','build','dig','harvest','pick_fruit_low','pick_fruit_med','pick_fruit_high','pickup']);
   const amounts=[0,0];
   c.updateHands=(dt,showTool)=>{
     const action=c.act||c.base;
