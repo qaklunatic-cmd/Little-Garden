@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>Little Garden 1.9 • Vườn tự thiết kế</title>
+<title>Little Garden 2.0 • Dạo quanh vườn</title>
 <link rel="stylesheet" href="style.css">
 <body>
 <canvas id="garden"></canvas><div id="markers"></div>
@@ -11,7 +11,8 @@
 <div id="toast" role="status"></div><dialog id="modal" class="card"></dialog>
 <script src="vendor/three.min.js"></script><script src="vendor/GLTFLoader.js"></script><script src="botany.js"></script><script src="actor.js"></script><script src="vendor/firebase-app-compat.js"></script><script src="vendor/firebase-auth-compat.js"></script><script src="vendor/firebase-database-compat.js"></script><script src="online.js"></script><script src="game.js"></script><script src="models/noel.js"></script><script src="ranch.js"></script><script src="unknown-rig.js"></script><script src="world.js"></script>
 <script src="layout.js"></script>
-<section id="designer" class="card" hidden><div><strong id="itemName"></strong><small id="locationHint"></small></div><button onclick="stopLayout()">Hủy</button><button class="primary" id="placeBtn" onclick="confirmLayout()">Đặt ở đây</button></section>
+<div id="editTools" class="card"><button data-mode="move" onclick="editorTool('move')">✥ Di dời</button><button data-mode="road" onclick="editorTool('road')">Lối đi</button><button data-mode="grass" onclick="editorTool('grass')">Cỏ</button><button data-mode="flowers" onclick="editorTool('flowers')">Hoa</button><button onclick="editorTool('build')">＋ Chuồng</button><button class="primary" onclick="editorTool('exit')">Xong</button></div>
+<div id="buildTray" hidden class="card"></div><section id="designer" class="card" hidden><div><strong id="itemName"></strong><small id="locationHint"></small></div><button id="cancelMove" onclick="stopLayout();chooseFurniture()">Hủy</button><button class="primary" id="placeBtn" onclick="confirmLayout()">Đặt ở đây</button></section>
 <script>connectGarden()</script></body></html>
 
 

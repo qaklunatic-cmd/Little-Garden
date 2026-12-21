@@ -44,10 +44,10 @@
             ".write": "auth != null && $room.matches(/^[A-Z0-9]{12}$/) && auth.uid === $uid && (!newData.exists() || root.child('garden17/rooms').child($room).child('view/owner').exists())",
             ".validate": "newData.hasChildren(['x','z','y','a','avatar','name','time'])",
             "x": {
-              ".validate": "newData.isNumber() && newData.val() >= -9 && newData.val() <= 9"
+              ".validate": "newData.isNumber() && newData.val() >= -12 && newData.val() <= 12"
             },
             "z": {
-              ".validate": "newData.isNumber() && newData.val() >= -20 && newData.val() <= 10"
+              ".validate": "newData.isNumber() && newData.val() >= -22 && newData.val() <= 13"
             },
             "y": {
               ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 6"

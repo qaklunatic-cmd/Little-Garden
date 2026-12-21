@@ -1,5 +1,12 @@
 # Little Garden · Nhật ký thay đổi
 
+## 2.0 · Dạo quanh vườn
+
+- Giữ cây trên luống đến khi clip thu hoạch hoàn tất rồi mới cộng vào kho. Chống nhận trùng.
+- Xếp hạt theo giá và thời gian trồng, từ 15 đến 60 phút. Giữ thời hạn đã lưu của cây cũ.
+- Xây dựng mở thẳng bản đồ. Chọn đồ vật trực tiếp, vẽ đường và cỏ bằng nét kéo liên tục. Bấm đèn khi chơi không mở trình sửa.
+- Mở đường đi qua cổng quanh vườn, giữ ranh giới trồng trọt. Thay đồi tròn bằng ba lớp địa hình, rừng xa và đồng hoa.
+
 ## 1.9 · Vườn tự thiết kế
 
 - Phủ cỏ và hoa ở bãi sau, thêm công cụ vẽ cỏ, hoa và đường đi trên phần đất đã mở.

@@ -61,7 +61,7 @@ function ranchMenu(tab='pens'){
  html+=build?'<p>Chọn chỗ trống trong vườn hoặc bãi cỏ sau nhà. Giá đã gồm con giống. Xu chỉ trừ khi nhân vật đến nơi.</p>':'<p>Cho ăn rồi chờ đồng hồ đếm hết. Khi có sản phẩm, đến thu và xay thêm cám cho lứa kế tiếp.</p>';
  herdTypes.forEach((t,i)=>{
  let p=s.pens[i];if(!build&&!p.built)return;
- html+='<div class="row"><span>'+t[0]+' '+t[1]+'<small>'+t[5]+' · '+t[3]+' cám / '+t[4]+' phút</small></span>'+(build?(p.built?'<button onclick="startLayout('+i+')">Di chuyển</button>':'<button onclick="startLayout('+i+')" '+(s.cash<t[2]?'disabled':'')+'>Xây · '+t[2]+' xu</button>'):'<button data-due="'+i+'" onclick="visitPen('+i+')">'+statusOf(i)+' ›</button>')+'</div>'
+ html+='<div class="row"><span>'+t[0]+' '+t[1]+'<small>'+t[5]+' · '+t[3]+' cám / '+t[4]+' phút</small></span>'+(build?(p.built?'<button onclick="layoutMenu()">Di chuyển</button>':'<button onclick="startLayout('+i+')" '+(s.cash<t[2]?'disabled':'')+'>Xây · '+t[2]+' xu</button>'):'<button data-due="'+i+'" onclick="visitPen('+i+')">'+statusOf(i)+' ›</button>')+'</div>'
  });
  html+='<button onclick="layoutMenu()">✥ Bố trí vườn & trang trí</button>';
  if(!build)html+='<button class="primary" onclick="ranchMenu(\'build\')">＋ Xây chuồng hoặc ao</button>'
@@ -80,7 +80,7 @@ function visitPen(i){
    let prompt=ripePen(k)?'Thu '+v[5].toLowerCase():busy?statusOf(k):'Cho ăn · '+v[3]+' cám';
    return '<div class="row"><span>'+v[0]+' '+v[5]+'<small>'+v[4]+' phút · '+v[6]+' xu</small></span><button class="primary" onclick="tend('+k+')" '+(busy?'data-collect="1" data-due="'+k+'" disabled':!p.due&&s.feed<v[3]?'disabled':'')+'>'+prompt+'</button></div>'
   };
-  show(t[0]+' '+(j?t[1]:'Ao vịt'),'<p>🌾 Còn '+s.feed+' phần cám</p>'+controls(j)+'<div class="jump"><button onclick="ranchMenu(\'feed\')">Xay cám</button><button onclick="startLayout('+j+')">Di chuyển</button></div>')
+  show(t[0]+' '+(j?t[1]:'Ao vịt'),'<p>🌾 Còn '+s.feed+' phần cám</p>'+controls(j)+'<div class="jump"><button onclick="ranchMenu(\'feed\')">Xay cám</button><button onclick="layoutMenu()">Di chuyển</button></div>')
  },t[1])
 }
 function tend(i){

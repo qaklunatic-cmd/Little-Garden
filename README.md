@@ -1,4 +1,4 @@
-# Little Garden 1.9 · Vườn tự thiết kế
+# Little Garden 2.0 · Dạo quanh vườn
 
 [Chơi ngay](https://little-garden-fc90e.web.app/) trên trình duyệt hỗ trợ WebGL. Không cần đăng nhập. Mỗi địa chỉ và hồ sơ trình duyệt giữ vườn riêng. Bản web không tự chuyển tiến độ từ tệp trên máy. Nếu đã chơi 1.5, mở đúng đường dẫn cũ và đóng tab cũ trước khi cập nhật.
 
@@ -25,14 +25,14 @@ Firebase dùng xác thực ẩn danh khi người chơi bật tính năng mạng
 
 ## Thiết kế vườn
 
-Bấm Xây dựng ở cạnh phải. Chọn Cỏ, Hoa hoặc Lối đi rồi kéo trên bản đồ. Bấm Lưu hoặc Hủy. Cỏ có thể phủ lại lối đi. Để chuyển nhà, quầy, đèn, ghế, bồn hoa, cây cảnh, chuồng, ao hoặc từng ô ruộng, chọn trực tiếp trên bản đồ hoặc chọn tên, chạm vị trí mới và xác nhận. Mũi tên chỉnh vị trí từng bước. Vùng đỏ báo vướng. Hàng rào ranh đất, cổng và cây rừng ngoài đất sở hữu giữ nguyên.
+Bấm Xây dựng để xem từ trên xuống. Chạm vật muốn dời rồi chọn chỗ mới và bấm Đặt ở đây. Chọn Lối đi, Cỏ hoặc Hoa để kéo cọ trên bản đồ. Hủy bỏ nét vẽ chưa lưu. Đổi cọ hoặc chọn Xong để lưu mặt đất. Bấm + Chuồng để xây thêm hoặc đặt lại cây thông. Chỉ xây trong phần đất đã mở. Đi qua cổng phía trước để dạo quanh hàng rào.
 
 Chạm ghế để tới ngồi. Nút Đứng dậy, di chuyển hoặc phím cách giúp rời ghế. Nữ, Nam và Unknown đều có tư thế ngồi riêng.
 
 ## Chơi trong vài phút đầu
 
 1. Thu hai củ cà rốt chín. Bấm đất trống để xới. Chọn Trồng cây rồi gieo vào ô đã xới. Lúa mì miễn phí, cà rốt tốn 1 xu. Thu hoạch xong phải xới lại.
-2. Tưới một lần để bắt đầu. Mưa cũng tưới cây. Sau 1 phút có thể thu lúa mì, sau 2 phút thu cà rốt, 4 phút thu ngô, 5 phút thu cà chua, 6 phút thu đậu nành, 8 phút thu dâu và 15 phút thu bí. Phân hữu cơ giảm 25% thời gian.
+2. Tưới một lần để bắt đầu. Mưa cũng tưới cây. Thời gian theo phút lần lượt là lúa mì 15, cà rốt 20, ngô 25, cà chua 30, đậu nành 35, dâu 45, bí 60. Phân hữu cơ giảm 25% với mức tối thiểu 15 phút. Chờ nhân vật hái xong để nhận hàng.
 3. Bấm ao vịt. Cho vịt ăn một phần cám. Thu trứng sau 1 phút. Xay rau quả thành cám trong Chăn nuôi.
 4. Giao giỏ đầu ở thẻ Nông trại với một trứng vịt và một cà rốt để nhận 31 xu. Có thể bán hàng dư hoặc mua chuồng gà.
 5. Bấm đồng hồ để đổi ánh sáng và thời tiết. Mỗi chu kỳ kéo dài 40 phút. Đồng hồ sản xuất chạy theo thời gian thực, kể cả khi đóng game. Chọn Nhân vật để đổi giữa Nữ, Nam và Unknown.
