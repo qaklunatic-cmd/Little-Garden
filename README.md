@@ -1,13 +1,20 @@
-# Little Garden v2.0.3 · Vườn vuông
+# Little Garden v2.0.4 · Chăm cả luống
 
 [Chơi ngay](https://little-garden-fc90e.web.app/) trên trình duyệt hỗ trợ WebGL. Không cần đăng nhập. Mỗi địa chỉ và hồ sơ trình duyệt giữ vườn riêng. Bản web không tự chuyển tiến độ từ tệp trên máy. Nếu đã chơi 1.5, mở đúng đường dẫn cũ và đóng tab cũ trước khi cập nhật.
+
+## v2.0.4 · Chăm cả luống
+
+- Chọn **Cả luống** ở thanh dưới hoặc giữ một ô trong nửa giây. Chọn một việc cho mỗi lượt gồm **Xới đất**, **Gieo hạt**, **Tưới nước** hoặc **Thu hoạch**. Vẫn có thể chạm nhanh để chăm một ô.
+- Nhân vật đi đến từng ô phù hợp, phát xong hoạt ảnh mới thay đổi ô và lưu. Không cần bình đôi. Mỗi luống mới có 9 ô, luống cũ giữ nhóm gốc. Ô trong kho, ô không có lối tới hoặc đã được tưới giúp được bỏ qua.
+- Khi gieo, bảng hạt hiện số ô đủ tiền và tổng chi phí. Chỉ trừ xu từng ô hoàn tất. Bấm **Dừng**, Esc hoặc di chuyển để ngừng sau động tác đang làm. Tải lại không tự nối hàng đợi.
+- Thư mục tài sản đổi từ model thành **Model 3D**. Đã thêm bộ xương và 64 clip trong 7 GLB động vật. Vịt có thêm swim. Mở [Xem-animation.html](Model%203D/Xem-animation.html) trong thư mục dự án để xem từng clip.
 
 ## v2.0.3 · Vườn vuông
 
 ### Mở đất và mua ruộng
 - Mua đất và chặt cây chỉ mở diện tích. Người chơi có thể để đất làm sân, đặt chuồng, trồng cây ăn quả hoặc mua ruộng riêng.
 - Vườn mới có hai luống 3×3. **Xây dựng → + Xây → Ruộng 3×3** hoặc **Mở vườn → Ruộng 3×3**. Chọn vị trí trên nền phẳng rồi xác nhận. Chỉ trừ 60 xu khi đặt thành công. Không mất xu khi hủy.
-- Một luống có 9 vị trí độc lập. Chạm từng vị trí để xới, gieo một hạt, tưới và thu hoạch. Có thể trồng xen 9 cây khác nhau về giống hoặc thời điểm gieo. Khi có bình đôi, giữ nửa giây để tưới các cây cần nước cùng luống.
+- Một luống có 9 vị trí độc lập. Chạm từng vị trí để xới, gieo một hạt, tưới và thu hoạch. Có thể trồng xen 9 cây khác nhau về giống hoặc thời điểm gieo. Từ v2.0.4, giữ nửa giây để chọn việc cho cả luống.
 - Giới hạn 72 vị trí tính cả ô trong kho. Vườn cũ giữ số ô, vị trí, cây, đồng hồ và vật đang cất. Luống cũ giữ nhóm 6 ô để tránh ghi đè đồ đã sắp xếp. Luống mua thêm luôn gồm 9 ô, chỉ mua được nếu còn đủ 9 chỗ.
 
 ### Sắp xếp

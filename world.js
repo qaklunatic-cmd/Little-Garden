@@ -692,7 +692,7 @@ function visitLand(){
 }
 let pending=null,idleTime=0;
 function perform(name,x,z){endPat();idleTime=0;action={name,angle:Math.atan2(x-farmer.position.x,z-farmer.position.z)}}
-function travel(x,z,fn,name){endPat();
+function travel(x,z,fn,name,batch=false){if(!batch&&fieldJob)endJob();endPat();
  if(gathering)return;
  standUp();
  if(cutting)return;
@@ -703,17 +703,16 @@ function travel(x,z,fn,name){endPat();
  if(far){route=pathTo(x,z);if(!route.length)return note('Không tìm thấy lối đi')}
  pending={fn,name,x,z};followPlayer()
 }
-function goPlot(i,whole=false){if(!isPlaced(i+18))return;
+function goPlot(i){if(!isPlaced(i+18))return;
  let v=soil[i].position,dx=farmer.position.x-v.x,dz=farmer.position.z-v.z,a=Math.atan2(dx,dz);
- if(!whole&&!s.plots[i]&&s.tilled[i]&&!selectedSeed)return seedMenu(i);
+ if(!s.plots[i]&&s.tilled[i]&&!selectedSeed)return seedMenu(i);
  let selected=seed;
  const near=[a,a+Math.PI/2,a-Math.PI/2,a+Math.PI].map(r=>[v.x+.65*Math.sin(r),v.z+.65*Math.cos(r)]).find(p=>passable(...p))||[v.x,v.z];
  travel(...near,()=>{
-  if(whole){if(!waterBed(i))note('Luống này không cần tưới');return}
   const old=seed;seed=selected;act(i);seed=old;ui()
- },whole?'Tưới luống':s.plots[i]?crops[s.plots[i].k][2]:s.tilled[i]?crops[selected][2]:'Xới đất')
+ },s.plots[i]?crops[s.plots[i].k][2]:s.tilled[i]?crops[selected][2]:'Xới đất')
 }
-function cancelTrip(){endPat();pending=null;if(!cutting)route=[]}
+function cancelTrip(batch=false){if(!batch&&fieldJob)endJob();endPat();pending=null;if(!cutting)route=[]}
 function scenePick(e){
  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);
  const benchHit=ray.intersectObject(ornaments[12],true)[0];
@@ -887,6 +886,7 @@ function pathTo(x,z){
 function movePlayer(dt,now){
  const key=(a,b)=>Number(keys.has(a)||keys.has(b));
  let x=key('d','arrowright')-key('a','arrowleft')+stick.x,z=key('w','arrowup')-key('s','arrowdown')-stick.y;
+ if(fieldJob&&Math.hypot(x,z)>.01)cancelTrip();
  if(gathering||placement||modal.open||cutting){velocity.set(0,0);return false}
  let mag=Math.hypot(x,z),run=keys.has('shift')||Math.hypot(stick.x,stick.y)>.96;
  if(mag>.01||airborne){followPlayer();cancelTrip();action=null;until=0}
@@ -910,7 +910,7 @@ function movePlayer(dt,now){
  if(CH)playBase(CH,clip,.14,airborne?1.18:clamp(v/CH.gs[clip],.65,2.4));
  return true
 }
-function jump(){endPat();
+function jump(){if(fieldJob)cancelTrip();endPat();
  if(gathering)return;
  if(sitting)return standUp();
  if(!modal.open&&!cutting&&!vy){followPlayer();vy=5.95;airborne=.001}
@@ -961,7 +961,7 @@ canvas.onpointerdown=e=>{
  if(touches.size>1){clearTimeout(hold);drag=null;pinch=gap();return}
  const i=pick(e);
  drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:view.yawT,pitch:view.pitchT,i,used:e.button!==0};
- if(!visiting&&i>=0&&!drag.used)hold=setTimeout(()=>{if(drag&&!drag.moved&&!cutting&&s.gear[0]&&s.plots.length>=9){drag.used=true;goPlot(i,true)}},500)
+ if(!visiting&&i>=0&&!drag.used)hold=setTimeout(()=>{if(drag&&!drag.moved&&!cutting){drag.used=true;fieldMenu(i)}},500)
 };
 function gap(){let [a,b]=touches.values();return Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]))}
 canvas.onpointermove=e=>{
@@ -1293,7 +1293,7 @@ function tick(now){
  petTick(dt,now/1000);remoteTick(dt);drift(now);animateStock(now*.001);
  if(sitting&&[...keys].some(k=>['a','d','s','w','arrowleft','arrowright','arrowup','arrowdown'].includes(k))||sitting&&Math.hypot(stick.x,stick.y)>.05)standUp();
  seatBlend=clamp(seatBlend+(sitting?1:-1)*dt*2.45,0,1);
- const moving=movePlayer(dt,now);if(moving||route.length||action||cutting||pending||modal.open||now<until)idleTime=0;
+ const moving=movePlayer(dt,now);if(!moving&&fieldJob&&!modal.open&&!placement)advanceJob();if(moving||route.length||action||cutting||pending||modal.open||now<until)idleTime=0;
  if(!moving){if(modal.open&&!cutting&&!action){if(CH&&now>until)playBase(CH,'idle')}
  else if(route.length){
  let v=farmer.position;
@@ -1333,6 +1333,7 @@ function tick(now){
  skyTick(dt,now);r.render(scene,cam);requestAnimationFrame(tick)
 }
 requestAnimationFrame(tick)
+
 
 
 

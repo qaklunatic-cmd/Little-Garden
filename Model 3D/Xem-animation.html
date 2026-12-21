@@ -1,0 +1,36 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Little Garden · Xem hoạt ảnh</title>
+<style>
+body{margin:0;background:radial-gradient(ellipse at center,#fffdf3,#f1e7ca);font:16px system-ui;color:#254936;overflow:hidden}
+main{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;align-content:space-between;padding:4vh 0}
+section{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;pointer-events:auto;gap:8px;background:#fffaf1;padding:12px;border:1px solid #d9ba8f;border-radius:22px;box-shadow:0 8px 24px #73543a23}
+select,button{padding:10px;font:inherit;border:1px solid #d9ba8f;border-radius:13px;color:inherit;background:#ffefd3}button{background:#265d47;color:white;cursor:pointer}h1{font:italic bold 27px Georgia;margin:0 10px}canvas{touch-action:none}
+</style>
+<main><section><h1>Little Garden</h1><select id="animal" aria-label="Vật nuôi"></select><select id="clip" aria-label="Động tác"></select><button id="pause">Tạm dừng</button></section><section id="status">Đang đọc model…</section></main>
+<script src="../vendor/three.min.js"></script><script src="../vendor/GLTFLoader.js"></script>
+<script src="../models/dog.js"></script><script src="../models/cat.js"></script><script src="../models/pig.js"></script><script src="../models/cow.js"></script><script src="../models/sheep.js"></script><script src="../models/duck.js"></script><script src="../models/chicken.js"></script>
+<script>
+const T=THREE,r=new T.WebGLRenderer({alpha:true,antialias:true}),scene=new T.Scene(),cam=new T.PerspectiveCamera(34,1,.01,30),clock=new T.Clock();
+const $=id=>document.getElementById(id),animal=$('animal'),clip=$('clip'),cache={};
+document.body.append(r.domElement);r.outputEncoding=T.sRGBEncoding;r.setPixelRatio(Math.min(2,devicePixelRatio));
+scene.add(new T.HemisphereLight(0xfff8ed,0xffebd4,.48));
+const sun=new T.DirectionalLight(0xfff9ef,.64);sun.position.set(4,6,3);scene.add(sun);
+const base=new T.Mesh(new T.CylinderGeometry(.9,.95,.08,64),new T.MeshLambertMaterial({color:0x80af65}));base.position.y=-.043;scene.add(base);
+let g,mixer,act,angle=.54,paused=false,zoom=1;
+for(const [key,name] of Object.entries({dog:'Chó',cat:'Mèo',cow:'Bò',sheep:'Cừu',pig:'Heo',duck:'Vịt',chicken:'Gà'}))animal.add(new Option(name,key));
+function play(){if(!g)return;mixer.stopAllAction();act=mixer.clipAction(g.animations[clip.selectedIndex]);act.reset().play();$('status').textContent=animal.value+'.glb · '+g.animations.length+' clip · Kéo để xoay'}
+async function load(){
+ const k=animal.value;
+ cache[k]??=new Promise((yes,no)=>new T.GLTFLoader().parse(Uint8Array.from(atob(stockFiles[k]),c=>c.charCodeAt(0)).buffer,'',yes,no));
+ const data=await cache[k];if(k!==animal.value)return;
+ if(g){mixer.stopAllAction();scene.remove(g.scene)}
+ g=data;scene.add(g.scene);mixer=new T.AnimationMixer(g.scene);clip.replaceChildren(...g.animations.map(c=>new Option(c.name,c.name)));play()
+}
+animal.onchange=load;clip.onchange=play;$('pause').onclick=()=>{$('pause').textContent=(paused=!paused)?'Tiếp tục':'Tạm dừng'};
+onresize=()=>{r.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};onresize();
+r.domElement.onpointerdown=e=>r.domElement.setPointerCapture(e.pointerId);
+r.domElement.onpointermove=e=>{if(e.buttons)angle+=e.movementX*.012};
+r.domElement.onwheel=e=>zoom=T.MathUtils.clamp(zoom+e.deltaY*.001,.66,1.8);
+load();r.setAnimationLoop(()=>{const t=clock.getDelta();if(!paused)mixer?.update(Math.min(.08,t));const d=zoom*Math.max(2.65,2/cam.aspect);cam.position.set(d*Math.cos(angle),.48+d*.26,d*Math.sin(angle));cam.lookAt(0,.48,0);r.render(scene,cam)})
+</script></html>
+
