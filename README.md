@@ -1,4 +1,11 @@
-# Little Garden v2.0.8 · Chuyến xe nông trại
+# Little Garden v2.0.9 · Quà giao đủ chuyến
+
+## v2.0.9 · Quà giao đủ chuyến
+
+- Mỗi khi xe đến, chọn ngẫu nhiên nông sản từ hạt có thể mua, cây đang trồng và hàng có trong kho. Ưu tiên hàng có sẵn hoặc kịp thu trong thời gian xe đỗ.
+- Đơn chăn nuôi lấy từ chuồng đã xây. Đơn bếp chỉ định một món theo bếp và nguồn nguyên liệu đã mở hoặc món đang nấu, đã có trong kho. Chưa mở bếp thì thay bằng nông sản.
+- Giao đủ 3 đơn thưởng thêm 30 xu. Vườn từ 24 ô có đơn sỉ thứ tư và thưởng thêm 40 xu khi giao đủ. Không thưởng khi xe hết giờ còn thiếu đơn.
+- Giữ nguyên đơn của chuyến v2.0.8 đang chạy. Tải lại game không đổi đơn. Xe vẫn đỗ 30–45 phút và quay lại sau 10–30 phút.
 
 ## v2.0.8 · Chuyến xe nông trại
 

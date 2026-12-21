@@ -2,6 +2,11 @@
 s.cook??={stock:[0,0,0,0],batch:null,earned:false,xp:0};
 s.nextVan??=0;
 const vanHere=()=>!!s.trip&&Date.now()>=s.nextVan&&Date.now()<s.trip.until;
+const varieties=[
+ ['🍎','Táo',12,30,20,5,0xe82e26],
+ ['🍊','Cam',20,45,30,8,0xff9613],
+ ['🥭','Xoài',30,60,40,12,0xffc323]
+];
 const dishes=[
  ['🥧 Bánh trứng vịt',4,[['bag',4,2],['egg',0,1]]],
  ['🍓 Mứt dâu táo',6,[['bag',2,2],['fruit',0,1]]],
@@ -62,14 +67,50 @@ function kitchenTick(){
 }
 // Arrival identifies the trip, including callbacks queued before the farmer reaches the gate.
 const minutesBetween=(lo,hi)=>60000*lo+Math.floor(Math.random()*((hi-lo)*60000+1));
+// Freeze the requested goods at arrival. Inventory is checked again on handoff.
+function rollGoods(until){
+ const one=a=>a[Math.floor(Math.random()*a.length)];
+ const available=[],pens=[],recipes=[];
+ crops.forEach((c,k)=>{
+  if(s.bag[k]||s.plots.some(p=>p?.k===k)||c[3]<=s.cash)available.push(['bag',k])
+ });
+ s.fruit.forEach((n,k)=>{if(n||s.orchard.some(o=>o.k===k))available.push(['fruit',k])});
+ for(let k=0;k<5;k++)if(s.pens[k].built)pens.push(k);
+ const stove=s.home?.items?.some(a=>a[0]===14)||s.cook.earned&&(!s.home||s.home.items.length<80);
+ dishes.forEach((d,k)=>{
+  if(s.cook.stock[k]||s.cook.batch?.i===k||stove&&d[2].every(([key,i,n])=>
+    key==='egg'?pens.includes(i):available.some(([a,b])=>a===key&&b===i)))recipes.push(k)
+ });
+ const used=new Set();
+ function produce(n){
+  const unused=available.filter(a=>!used.has(a));
+  const pool=unused.length?unused:available;
+  const quick=pool.filter(([key,k])=>s[key][k]>=n||(key==='bag'?crops[k][4]*60000<=until-s.nextVan:s.orchard.some(o=>o.k===k&&o.due<=until)));
+  const chosen=one(quick.length&&Math.random()<.75?quick:pool);
+  used.add(chosen);
+  return [...chosen,n]
+ }
+ const cards=[produce(2+Math.floor(Math.random()*2)),pens.length?['pen',one(pens),1]:produce(1),recipes.length?['dish',one(recipes),1]:produce(1)];
+ if(s.plots.length>=24)cards.push(produce(4+Math.floor(Math.random()*2)));
+ return cards
+}
 function startTrip(){
- const n=s.tripNo??s.orders+s.shipments;
- s.tripNo=n+1;
- const pens=types.map((_,i)=>i).filter(i=>i<5&&s.pens[i].built);
- s.trip={until:s.nextVan+minutesBetween(30,45),veg:n%offers.length,pen:pens[n%pens.length]??0,
-  crop:n%crops.length,done:Array(s.plots.length>=24?4:3).fill(false)};
+ s.tripNo=(s.tripNo??s.orders+s.shipments)+1;
+ const until=s.nextVan+minutesBetween(30,45),cards=rollGoods(until);
+ s.trip={until,cards,done:cards.map(()=>false)};
  orderTab=0
 }
+function cardType(j){
+ return s.trip.cards?.[j]?.[0]??['bag','pen','dish','bag'][j]
+}
+function cardLabel(j,long=false){
+ if(j===3)return long?'Đơn sỉ':'Sỉ';
+ const names={bag:['Rau','Nông sản'],fruit:['Quả','Trái cây'],pen:['Trại','Nông trại'],dish:['Bếp','Món ăn']};
+ const type=cardType(j);
+ return names[type][+long]+(j===2&&type==='bag'?' II':'')
+}
+function tripBonus(){return s.trip.done.length*10}
+
 function closeTrip(at,animate){
  s.trip=null;s.nextVan=at+minutesBetween(10,30);orderTab=0;
  if(animate)vanDeparture=performance.now();
@@ -96,7 +137,7 @@ function updateVan(){
  }
  for(const id of ['vanClock','sheetClock'])if($(id))$(id).textContent=cookTimeLeft(s.trip?.until??s.nextVan)
 }
-const labelsVan=['Rau','Trại','Bếp','Sỉ'];
+
 function orderInfo(j,dish=-1){
  const {veg,pen,crop}=s.trip;
  const items=[];
@@ -104,7 +145,13 @@ function orderInfo(j,dish=-1){
  function add(store,id,name,n,price){
   items.push({store,id,name,n});pay+=n*price
  }
- if(j===2){
+ if(s.trip.cards){
+  const [kind,k,n]=s.trip.cards[j];
+  if(kind==='bag')add(s.bag,k,crops[k][2],n,crops[k][5]+2);
+  if(kind==='fruit')add(s.fruit,k,varieties[k][1],n,varieties[k][5]+2);
+  if(kind==='pen')add(s.pens[k],'stock',types[k][5],n,types[k][6]+2);
+  if(kind==='dish')add(s.cook.stock,k,dishes[k][0],n,dishValue(k))
+ }else if(j===2){
   if(dish<0)return {items,ok:s.cook.stock.some(Boolean)};
   add(s.cook.stock,dish,dishes[dish][0],1,dishValue(dish))
  }else if(j===1){
@@ -114,19 +161,20 @@ function orderInfo(j,dish=-1){
  return {items,pay,ok:items.every(a=>a.store[a.id]>=a.n)}
 }
 function submitOrder(id,j,dish=-1){
- if(!vanHere()||s.nextVan!==id||s.trip.done[j]!==false||j===2&&!dishes[dish])return;
+ if(!vanHere()||s.nextVan!==id||s.trip.done[j]!==false||!s.trip.cards&&j===2&&!dishes[dish])return;
  const {ok,items,pay}=orderInfo(j,dish);
  if(!ok)return;
  if(!canShip())return market(()=>submitOrder(id,j,dish));
  const sheet=modal.open&&$('tripSheet');
  for(const a of items)a.store[a.id]-=a.n;
  s.cash+=pay;s.trip.done[j]=true;
- if(j===2)s.cook.xp++;else if(j===1)s.shipments++;else s.orders++;
+ const cooked=cardType(j)==='dish';if(cooked)s.cook.xp++;else if(cardType(j)==='pen')s.shipments++;else s.orders++;
  const complete=s.trip.done.every(Boolean);
- if(complete)closeTrip(Date.now(),true);
+ const bonus=complete?tripBonus():0;
+ if(complete){s.cash+=bonus;closeTrip(Date.now(),true)}
  else orderTab=s.trip.done.findIndex(v=>!v);
  ui();if(sheet&&!complete)vanMenu();ping(940);
- note('+'+pay+' xu'+(complete?' · Đã giao hết, xe rời cổng!':j===2?' · +1 điểm bếp':' · Giao thành công'))
+ note('+'+pay+' xu'+(complete?' · Giao đủ! Thưởng +'+bonus+' xu':cooked?' · +1 điểm bếp':' · Giao thành công'))
 }
 function orderBody(j){
  if(s.trip.done[j])return '<small>✓ Đã giao</small>';
@@ -134,18 +182,18 @@ function orderBody(j){
   const {pay,ok}=orderInfo(j,i);
   return '<button onclick="submitOrder('+s.nextVan+','+j+','+i+')" '+(ok?'':'disabled')+'>Giao +'+pay+' xu</button>'
  };
- if(j===2)return s.cook.stock.some(Boolean)?s.cook.stock.map((n,i)=>n?'<div class="row">'+dishes[i][0]+button(i)+'</div>':'').join(''):'<small>Giao 1 món bất kỳ. Thu trứng để mở bếp trong nhà.</small>';
+ if(!s.trip.cards&&j===2)return s.cook.stock.some(Boolean)?s.cook.stock.map((n,i)=>n?'<div class="row">'+dishes[i][0]+button(i)+'</div>':'').join(''):'<small>Giao 1 món bất kỳ. Thu trứng để mở bếp trong nhà.</small>';
  return orderInfo(j).items.map(({store,id,name,n})=>'<div class="row"><span>'+name+'</span><b class="'+(store[id]>=n?'done':'')+'">'+store[id]+'/'+n+'</b></div>').join('')+button(-1)
 }
 function tripStatus(id){
  const a=s.trip.done;
- return '<small>🚚 '+a.filter(Boolean).length+'/'+a.length+' · Rời sau <b id="'+id+'">'+cookTimeLeft(s.trip.until)+'</b></small>'
+ return '<small>🚚 '+a.filter(Boolean).length+'/'+a.length+' · Rời sau <b id="'+id+'">'+cookTimeLeft(s.trip.until)+'</b> · 🎁 +'+tripBonus()+'</small>'
 }
 function drawVan(){
  if(!vanHere()){$('order').innerHTML='<small>🚚 Xe đến sau <b id="vanClock">'+cookTimeLeft(s.nextVan)+'</b></small>';return}
- $('order').innerHTML=tripStatus('vanClock')+'<div class="tabs">'+s.trip.done.map((done,j)=>'<button class="'+(orderTab===j?'primary':'')+'" onclick="orderTab='+j+';ui()">'+labelsVan[j]+(done?' ✓':orderInfo(j).ok?' •':'')+'</button>').join('')+'</div>'+orderBody(orderTab)
+ $('order').innerHTML=tripStatus('vanClock')+'<div class="tabs">'+s.trip.done.map((done,j)=>'<button class="'+(orderTab===j?'primary':'')+'" onclick="orderTab='+j+';ui()">'+cardLabel(j)+(done?' ✓':orderInfo(j).ok?' •':'')+'</button>').join('')+'</div>'+orderBody(orderTab)
 }
 function vanMenu(){
  if(!canShip())return;
- show('Xe nhận hàng','<div id="tripSheet">'+tripStatus('sheetClock')+'<p>Giao từng đơn theo thứ tự bạn thích. Xe rời cổng ngay khi nhận đủ.</p>'+s.trip.done.map((_,j)=>'<h3>'+['Rau củ','Nông trại','Món ăn','Đơn sỉ'][j]+'</h3>'+orderBody(j)).join('')+'</div>')
+ show('Xe nhận hàng','<div id="tripSheet">'+tripStatus('sheetClock')+'<p>Giao đủ cả chuyến để nhận thêm '+tripBonus()+' xu. Xe sẽ rời cổng ngay.</p>'+s.trip.done.map((_,j)=>'<h3>'+cardLabel(j,true)+'</h3>'+orderBody(j)).join('')+'</div>')
 }

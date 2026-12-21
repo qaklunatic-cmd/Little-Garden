@@ -1,9 +1,5 @@
 'use strict';
-const varieties=[
- ['🍎','Táo',12,30,20,5,0xe82e26],
- ['🍊','Cam',20,45,30,8,0xff9613],
- ['🥭','Xoài',30,60,40,12,0xffc323]
-];
+
 const groves=new Map();
 let sapling=0;
 function fruitMenu(){

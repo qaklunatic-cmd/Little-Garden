@@ -80,7 +80,9 @@ function decodeGarden(body,guest=false){
   if(v.tripNo!=null)check(int(v.tripNo));
   if(v.trip!=null){
    const t=v.trip;
-   check(int(v.nextVan)&&int(t.until)&&t.until>v.nextVan&&int(t.veg,7)&&int(t.pen,4)&&int(t.crop,6)&&Array.isArray(t.done)&&[3,4].includes(t.done.length)&&t.done.every(b=>typeof b==='boolean'))
+   check(int(v.nextVan)&&int(t.until)&&t.until>v.nextVan&&Array.isArray(t.done)&&[3,4].includes(t.done.length)&&t.done.every(b=>typeof b==='boolean'))
+   if(t.cards==null)check(int(t.veg,7)&&int(t.pen,4)&&int(t.crop,6));
+   else check(Array.isArray(t.cards)&&t.cards.length===t.done.length&&t.cards.every(a=>Array.isArray(a)&&a.length===3&&['bag','fruit','pen','dish'].includes(a[0])&&int(a[1],{bag:6,fruit:2,pen:4,dish:3}[a[0]])&&int(a[2],5)&&a[2]>0))
   }
   if(v.nextVan!=null)check(int(v.nextVan));
   if(v.cook!=null){
