@@ -1,6 +1,15 @@
-# Little Garden v2.0.5 · Nhịp sống trong vườn
+# Little Garden v2.0.6 · Tổ ấm
 
 [Chơi ngay](https://little-garden-fc90e.web.app/) trên trình duyệt hỗ trợ WebGL. Không cần đăng nhập. Mỗi địa chỉ và hồ sơ trình duyệt giữ vườn riêng. Bản web không tự chuyển tiến độ từ tệp trên máy. Nếu đã chơi 1.5, mở đúng đường dẫn cũ và đóng tab cũ trước khi cập nhật.
+
+## v2.0.6 · Tổ ấm
+
+- Bấm căn nhà hoặc nhấn E khi đứng gần cửa. Nhân vật đi đến cửa và vào phòng 3D. Chạm sàn hoặc dùng WASD để đi, kéo để đổi góc, cuộn hoặc dùng hai ngón để zoom. Chạm sô pha hay ghế đệm để ngồi. Chọn **Ra vườn**, chạm thảm mũi tên hoặc dùng E để trở ra.
+- **Nội thất** có 14 mẫu, từ chậu cây 8 xu đến lò sưởi 65 xu. Nhà ban đầu tặng 8 món. Giới hạn 80 món tính cả đồ cất. Chọn thử miễn phí, chỉ thanh toán khi bấm Mua tại vị trí hợp lệ.
+- **Sắp xếp** chuyển góc nhìn từ trên cao. Kéo đồ hoặc chạm chọn rồi chạm điểm đến. Có thể xoay 90° (R), đặt (Enter), hủy (Esc), cất kho hoặc đặt lại miễn phí. Thảm nằm dưới đồ khác. Kiểm tra va chạm, vị trí nhân vật và đường ra cửa. Hoàn tác tối đa 24 bước trong lần vào nhà, lịch sử được đặt lại sau khi mua hoặc nâng cấp.
+- **Nâng cấp** mở phòng từ 8×6 lên 10×8 với 150 xu, sau đó lên 12×10 với 360 xu. Mỗi cấp giữ đồ đã đặt và thêm chi tiết mặt tiền. Có bốn bảng màu tường, rèm và sàn phối độc lập, đổi miễn phí.
+- Nội thất nằm trong dữ liệu lưu của chủ vườn. Khách chỉ thăm ngoài vườn. Nông sản vẫn tính thời gian khi ở trong nhà. Mở lại game sẽ bắt đầu ngoài vườn.
+- [Ý tưởng mở rộng vòng chơi](IDEAS.md) trình bày bếp, giỏ hàng, phân ủ, thú cưng, khách thăm và hội chợ. Đây là đề xuất cho bản sau.
 
 ## v2.0.5 · Nhịp sống trong vườn
 

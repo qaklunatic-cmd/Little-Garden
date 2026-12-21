@@ -1,4 +1,5 @@
 'use strict';
+let indoors=false;
 const T=THREE, canvas=$('garden'),r=new T.WebGLRenderer({canvas,antialias:true}),scene=new T.Scene(),cam=new T.PerspectiveCamera(52,innerWidth/innerHeight,.08,130);
 r.outputEncoding=T.sRGBEncoding;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;
 const light=new T.DirectionalLight(0xffe6c8,1.01);
@@ -683,7 +684,7 @@ siteBox('Ao vịt',site(0)[0],.23,site(0)[1],3.68,.59,3.9,()=>visitPen(0));
 siteBox('Quầy hàng',3.25,1,-4.35,3.32,2.21,1.99,()=>market(()=>panel()));
 siteBox('Nhà vườn',-3,1.73,-5.44,4.31,3.51,3.73,house);
 siteBox('Nhà vườn',-6,1.52,-6.08,2.28,2.97,2.87,house);
-function house(){travel(...localSite(16,1,2.87),()=>show('Nhà vườn','<p>Ngày '+s.day+' · Đã giao '+s.orders+' đơn rau và '+s.shipments+' giỏ nông trại.</p><div class="jump"><button onclick="panel()">Kho</button><button onclick="ranchMenu()">Chăn nuôi</button><button class="primary" onclick="avatarMenu()">Nhân vật</button></div>'),'Nhà vườn')}
+function house(){if(!visiting&&!indoors&&!airborne)travel(...localSite(16,1,2.87),enterHome,'Vào nhà')}
 function market(fn){visitSite(15,()=>{const [x,z]=site(15);farmer.rotation.y=Math.atan2(x-farmer.position.x,z-farmer.position.z);fn()},'Quầy hàng')}
 function visitTree(){visitSite(6,()=>{panel()},'Thông Noel')}
 function visitLand(){
@@ -786,6 +787,7 @@ function project(el,x,y,z){
  el.style.left=(v.x+1)*innerWidth/2+'px';el.style.top=(1-v.y)*innerHeight/2+'px'
 }
 function updateCamera(dt){
+ if(indoors)return roomCam();
  const e=1-Math.exp(-dt*9);
  for(let key of ['yaw','pitch','dist'])view[key]+=(view[key+'T']-view[key])*e;
  if(view.follow)goalPoint.set(farmer.position.x,1+Math.max(0,-view.pitch)*5+farmer.position.y*.48,farmer.position.z);
@@ -830,7 +832,7 @@ function followPlayer(){
  if(!view.follow){view.distT=Math.min(view.distT,13);view.pitchT=.72}
  view.follow=true
 }
-function zoomBy(f){view.distT=clamp(view.distT/f,2.2,view.follow?30:Math.max(30,24/cam.aspect))}
+function zoomBy(f){if(indoors){if(!roomEdit)roomZoom=clamp(roomZoom*f,.85,2.4);return}view.distT=clamp(view.distT/f,2.2,view.follow?30:Math.max(30,24/cam.aspect))}
 addEventListener('resize',()=>{resize();if(placement)return layoutCamera();if(!view.follow&&view.distT>16)overview()});
 refresh();updateCamera(1);if(matchMedia('(pointer:fine)').matches)note('WASD để đi · Kéo chuột xoay máy · ? để xem phím');
 
@@ -846,6 +848,7 @@ function highlight(i){
 const keys=new Set(),stick={x:0,y:0},velocity=new T.Vector2();
 let airborne=0,vy=0,level=0;
 function passable(x,z){
+ if(indoors)return walkHome(x,z);
  if(s.ground[cellKey(x,z)]==="water")return false;
  if(z< -21.55||z>12.6||Math.abs(x)>11.45)return false;
  const ax=Math.abs(x);
@@ -863,6 +866,7 @@ function passable(x,z){
  return !timber.some(t=>t.g.visible&&Math.hypot(x-t.g.position.x,z-t.g.position.z)<.45)
 }
 function floorAt(x,z){
+ if(indoors)return .045;
  const k=s.ground[cellKey(x,z)];if(k==="bridge")return .13;if(k==="hill")return .35;
  return soil.some(m=>m.visible&&Math.abs(x-m.position.x)<m.scale.x/2&&Math.abs(z-m.position.z)<m.scale.z/2)?.275:.026
 }
@@ -887,7 +891,7 @@ function movePlayer(dt,now){
  const key=(a,b)=>Number(keys.has(a)||keys.has(b));
  let x=key('d','arrowright')-key('a','arrowleft')+stick.x,z=key('w','arrowup')-key('s','arrowdown')-stick.y;
  if(fieldJob&&Math.hypot(x,z)>.01)cancelTrip();
- if(gathering||placement||modal.open||cutting){velocity.set(0,0);return false}
+ if(indoors&&roomEdit||gathering||placement||modal.open||cutting){velocity.set(0,0);return false}
  let mag=Math.hypot(x,z),run=keys.has('shift')||Math.hypot(stick.x,stick.y)>.96;
  if(sitting){velocity.set(0,0);return false}
  if(mag>.01||airborne){followPlayer();cancelTrip();action=null;until=0}
@@ -936,7 +940,8 @@ addEventListener('keydown',e=>{
  let k=e.key.toLowerCase();
  if(modal.open||e.ctrlKey||e.altKey||e.metaKey)return;
  if([' ','arrowleft','arrowright','arrowdown','arrowup'].includes(k))e.preventDefault();
- keys.add(k);if(e.repeat)return;
+ if(indoors&&e.repeat&&!["w","s","a","d","arrowleft","arrowright","arrowup","arrowdown"].includes(k))return;
+ if(indoors&&!e.repeat&&homeKey(e,k))return;if(indoors&&roomEdit)return;keys.add(k);if(e.repeat)return;
  if(k==='h'||k==='escape'&&document.body.classList.contains('scenic'))return toggleScenic();
  if(k==='q'||k==='r')view.yawT+=(k==='q'?1:-1)*Math.PI/4;
  if(k===' ')jump();
@@ -962,7 +967,7 @@ canvas.onwheel=e=>{e.preventDefault();zoomBy(Math.exp(-e.deltaY*.0012))};
 canvas.onpointerdown=e=>{
  canvas.setPointerCapture(e.pointerId);touches.set(e.pointerId,[e.clientX,e.clientY]);
  if(touches.size>1){clearTimeout(hold);drag=null;pinch=gap();return}
- const i=pick(e);
+ const i=indoors?-1:pick(e);
  drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:view.yawT,pitch:view.pitchT,i,used:e.button!==0};
  if(!document.body.classList.contains("scenic")&&!visiting&&i>=0&&!drag.used)hold=setTimeout(()=>{if(drag&&!drag.moved&&!cutting){drag.used=true;fieldMenu(i)}},500)
 };
@@ -970,10 +975,18 @@ function gap(){let [a,b]=touches.values();return Math.max(1,Math.hypot(a[0]-b[0]
 canvas.onpointermove=e=>{
  if(touches.has(e.pointerId))touches.set(e.pointerId,[e.clientX,e.clientY]);
  if(touches.size>1){let dist=gap();zoomBy(dist/pinch);pinch=dist;return}
- if(!drag)return visiting?undefined:highlight(pick(e));
+ if(!drag)return indoors||visiting?undefined:highlight(pick(e));
  if(drag.id!==e.pointerId)return;
  let dx=e.clientX-drag.x,dy=e.clientY-drag.y;
  if(Math.hypot(dx,dy)<6&&!drag.moved)return;
+ if(indoors){
+  clearTimeout(hold);
+  if(roomEdit){
+   if(!drag.moved&&!chosen)homeHit({clientX:drag.x,clientY:drag.y});
+   if(chosen)previewPiece(homePoint(e))
+  }else roomYaw=clamp(drag.yaw-dx*.006,-.58,.58);
+  drag.moved=true;return
+ }
  drag.moved=true;clearTimeout(hold);highlight(-1);
  view.yawT=drag.yaw-dx*.008;view.pitchT=clamp(drag.pitch+dy*.005,-.19,1.45)
 };
@@ -985,7 +998,7 @@ canvas.onpointerup=e=>{
  let d=drag;drag=null;clearTimeout(hold);
  if(d.used||d.moved)return;
  if(document.body.classList.contains("scenic"))return toggleScenic();if(cutting)return;
- const fn=scenePick(e);if(fn)fn()
+ if(indoors)return homeHit(e);const fn=scenePick(e);if(fn)fn()
 };
 
 let avatarRequest=0;
@@ -1152,7 +1165,7 @@ function poseSeat(c,amount,time){
  if(amount<=0)return;
  const t=amount*amount*(3-2*amount),b=c.bones;
  if(!b.Hips){
-  root.position.set(0,(.441+.009*Math.sin(time*2))*t,-.54*t);
+  root.position.set(0,((indoors?.58:.441)+.009*Math.sin(time*2))*t,-(indoors?chairShift||.54:.54)*t);
   root.rotation.x=-.11*t;return
  }
  const saved=[];
@@ -1173,7 +1186,7 @@ function poseSeat(c,amount,time){
   aim(side+'ForeArm',side+'Hand',-sign*.25,-.53,.88);
  }
  const hip=pos(b.Hips);
- root.position.set(-hip.x*t,(.56-hip.y)*t,(-.64-hip.z)*t)
+ root.position.set(-hip.x*t,((indoors?.68:.56)-hip.y)*t,(-(indoors?chairShift||.64:.64)-hip.z)*t)
 }
 // Sparse terrain overrides on a 0.75 m grid. Paths, grass and flowers are paintable.
 const terrainLayer=new T.Group();scene.add(terrainLayer);
@@ -1296,7 +1309,7 @@ const meadow=new T.Group();scene.add(meadow);
 for(let i=0;i<18;i++)if(i!==5)(i===0?duckPond:i<6?pens3D[i].g:i===6?festive:i===15?stallGroup:i===16?houseRoot:i===17?orchardTree:ornaments[i]).rotation.y=turnAngle(i);syncFurniture();let prev=performance.now();
 function tick(now){
  let idleDelta=Math.max(0,(now-prev)/1000),dt=Math.min(idleDelta,.12);prev=now;
- petTick(dt,now/1000);remoteTick(dt);drift(now);animateStock(now*.001);
+ if(!indoors){petTick(dt,now/1000);drift(now);animateStock(now*.001)}remoteTick(dt);
  if(sitting&&[...keys].some(k=>['a','d','s','w','arrowleft','arrowright','arrowup','arrowdown'].includes(k))||sitting&&Math.hypot(stick.x,stick.y)>.05)standUp();
  seatBlend=clamp(seatBlend+(sitting?1:-1)*dt*2.45,0,1);
  const moving=movePlayer(dt,now);if(!moving&&fieldJob&&!modal.open&&!placement)advanceJob();if(moving||route.length||action||cutting||pending||modal.open||now<until)idleTime=0;
@@ -1334,6 +1347,7 @@ function tick(now){
  windTime.value=now*.001;
  xmasLights.forEach((l,i)=>l.scale.setScalar(.093+.023*Math.sin(now*.003+i*2.1)));
  if(CH){if(CH.restoreSeat){CH.restoreSeat();CH.restoreSeat=null}CH.mixer.update(dt);CH.updateHands?.(dt);poseSeat(CH,seatBlend,now*.001)}updateCamera(dt);
+ if(indoors){r.render(cabin,lens);requestAnimationFrame(tick);return}
  if(rain.visible){for(let i=1;i<points.length;i+=3){points[i]-=dt*8;if(points[i]<0)points[i]+=11}particles.attributes.position.needsUpdate=true}
  plants.forEach((p,i)=>{if(p)p.rotation.z=.032*Math.sin(now*.002+i)});
  skyTick(dt,now);r.render(scene,cam);requestAnimationFrame(tick)

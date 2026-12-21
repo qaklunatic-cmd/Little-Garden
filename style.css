@@ -133,3 +133,16 @@ body.scenic>:not(#garden):not(script):not(dialog[open]){display:none!important}
 
 @media(max-width:700px){nav button.construct{width:78px;white-space:nowrap}}
 #hideHud svg{pointer-events:none}
+
+#homeHUD,.indoors :is(header,nav,aside,footer,#markers,#stand,#trip,#company,.petMood),.furnishing :is(#pad,#hop){display:none!important}
+body.indoors:not(.scenic) #homeHUD{display:block!important}
+#homeHead,#homeBottom{position:fixed;z-index:4;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;width:max-content;max-width:98vw}
+#homeHead{top:12px;padding:6px 10px 6px 18px;color:#30533c}
+#homeHead button{padding:5px 9px}
+#homeBottom{bottom:max(12px,env(safe-area-inset-bottom));flex-direction:column}
+#homeHint{background:#1d372ee6;color:#fff8dc;border-radius:18px;font-size:13px;padding:6px 14px}
+#homeTools{display:flex;gap:6px;padding:7px;justify-content:center;flex-wrap:wrap}
+#homeTools button{padding:10px 15px}
+@media(max-width:540px),(max-height:510px){#homeTools{gap:4px;padding:5px}#homeTools button{font-size:12px;padding:9px 7px}#homeHint{font-size:11px}#homeHead{font-size:13px;top:6px}#homeBottom{bottom:6px}}
+
+body.indoors.seated:not(.scenic) #stand:not([hidden]){display:block!important;bottom:118px}.indoors #toast{top:15%}.indoors #homeHead,.indoors #homeTools{box-shadow:0 6px 12px #20332045}

@@ -77,6 +77,11 @@ function decodeGarden(body,guest=false){
  for(const p of v.plots)if(p!==null)check(p&&int(p.k,6)&&Number.isFinite(p.total)&&p.total>0&&Number.isFinite(p.left)&&(p.finish==null||Number.isFinite(p.finish)));
  for(const p of v.pens)check(p&&typeof p.built==='boolean'&&int(p.due)&&int(p.stock));
  if(!guest){
+  if(v.home!=null){
+   const h=v.home;
+   check(int(h.level,2)&&int(h.wall,3)&&int(h.floor,3)&&Array.isArray(h.items)&&h.items.length<=80);
+   for(const a of h.items)check(Array.isArray(a)&&a.length===4&&int(a[0],13)&&(a[1]===null||Number.isFinite(a[1])&&Math.abs(a[1])<=6)&&Number.isFinite(a[2])&&Math.abs(a[2])<=5&&int(a[3],3))
+  }
   check(['m','u','f'].includes(v.avatar)&&Array.isArray(v.bag)&&v.bag.length===7&&v.bag.every(n=>int(n))&&Array.isArray(v.gear)&&v.gear.length===3);
   check(['cash','feed','orders','shipments'].every(k=>int(v[k]))&&int(v.contract,5))
  }
@@ -291,7 +296,7 @@ async function registerPresence(){
 }
 function sendPose(){
  if(!social.me||!social.connected||!(social.host||social.entered))return;
- const f=farmer.position,round=n=>Math.round(n*100)/100;
+ const f=typeof indoors!=="undefined"&&indoors?houseView.position:farmer.position,round=n=>Math.round(n*100)/100;
  const data={x:round(f.x),y:round(f.y),z:round(f.z),a:round(farmer.rotation.y%(2*Math.PI)),avatar:s.avatar,name:(sitting?'🪑 ':social.wave>Date.now()?'👋 ':'')+profileName()};
  if(visiting&&social.help)data.help=social.help;
  const body=JSON.stringify(data);
