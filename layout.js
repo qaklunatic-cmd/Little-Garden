@@ -93,6 +93,8 @@ function startLayout(i){
  document.body.dataset.tool='move';placement={i,view:{...view},goal:goalPoint.clone()};
  if(i>0&&i<6)populate(i);
  objectAt(i).visible=true;
+ $('packBtn').hidden=!(i===6||i>=17)||!isPlaced(i);
+ if(i>=18&&i<54&&!isPlaced(i))refresh();
  document.body.classList.add('editing');$('designer').hidden=false;
  $('itemName').textContent=furnishingNames[i]+(i<6&&!isPlaced(i)?' · '+types[i][2]+' xu':'');
  stamp.visible=true;const [w,h]=sizeOf(i);stamp.scale.set(w*2,h*2,1);
@@ -100,6 +102,7 @@ function startLayout(i){
 }
 function stopLayout(){
  if(!placement)return;
+ $('packBtn').hidden=true;
  $('buildTray').hidden=true;
  const {i,view:v,goal}=placement,[x,z]=site(i),g=objectAt(i);
  g.position.set(x,0,z);g.visible=isPlaced(i);
@@ -108,9 +111,9 @@ function stopLayout(){
 }
 // Validate all service points on the proposed map before committing a change.
 function checkLayout(i,x,z){
- const layout=s.layout,stored=s.stored,built=i<6&&s.pens[i].built;
+ const packed=s.packed,layout=s.layout,stored=s.stored,built=i<6&&s.pens[i].built;
  try{
-  s.layout={...layout,[i]:[x,z]};
+  s.packed=packed.filter(n=>n!==i);s.layout={...layout,[i]:[x,z]};
   if(i<6)s.pens[i].built=true;if(i===6)s.stored=false;
   const seen=new Set(),q=[[0,1.25]];
   for(let k=0;k<q.length;k++){
@@ -123,17 +126,17 @@ function checkLayout(i,x,z){
   const reach=([a,b])=>passable(a,b)&&seen.has(Math.round(a*4)*128+Math.round(b*4)/4);
   if(!reach([farmer.position.x,farmer.position.z])||!reach([site(16)[0]+1,site(16)[1]+2.87])||!ports(15).some(reach)||!reach([site(12)[0],site(12)[1]-.82]))return false;
   for(let j=0;j<=6;j++)if(isPlaced(j)&&!ports(j).some(reach))return false;
-  for(let j=54;j<54+s.orchard.length;j++)if(!ports(j).some(reach))return false;
+  for(let j=54;j<54+s.orchard.length;j++)if(isPlaced(j)&&!ports(j).some(reach))return false;
   if(i>=54&&!ports(i).some(reach))return false;
-  if(s.plots.some((_,j)=>!reach(site(j+18))))return false;return i>6||ports(i).filter(reach)
- }finally{s.layout=layout;s.stored=stored;if(i<6)s.pens[i].built=built}
+  if(s.plots.some((_,j)=>isPlaced(j+18)&&!reach(site(j+18))))return false;return i>6||ports(i).filter(reach)
+ }finally{s.packed=packed;s.layout=layout;s.stored=stored;if(i<6)s.pens[i].built=built}
 }
 function confirmLayout(){
  if(placement?.paint)return editorTool('move')
  if(!placement||placement.selecting||placement.error)return;
  const {i,x,z}=placement,options=checkLayout(i,x,z);
  if(!options){$('locationHint').textContent='Cần chừa lối đi rộng hơn';return}
- const plantTree=i>=54&&!isPlaced(i),kind=sapling,build=i<6&&!isPlaced(i);
+ const plantTree=i===54+s.orchard.length,kind=sapling,build=i<6&&!isPlaced(i);
  function commit(){
   if(plantTree){
    const c=varieties[kind];if(s.cash<c[2]||i!==54+s.orchard.length)return note('Chưa thể trồng');
@@ -141,7 +144,7 @@ function confirmLayout(){
   }
   if(build){if(s.cash<types[i][2])return note('Chưa đủ xu');s.cash-=types[i][2];s.pens[i].built=true;perform('build',x,z)}
   if(i===6)s.stored=false;
-  s.layout[i]=[x,z];let g=objectAt(i);g.position.set(x,0,z);g.visible=true;
+  s.packed=s.packed.filter(n=>n!==i);s.layout[i]=[x,z];let g=objectAt(i);g.position.set(x,0,z);g.visible=true;
   if(i<6){let box=sites[i?i-1:5];box.position.set(x,box.position.y,z);box.updateMatrixWorld()}
   syncFurniture();refresh();ui();ping(840);note('Đã đặt '+furnishingNames[i])
  }
@@ -162,7 +165,7 @@ function placePointer(e){
  if(placement.paint){if(e.type==='pointerdown')placement.last=null;brushAt(v);return}
  if(placement.selecting){
   if(e.type==='pointerdown'){
-   const hitPlot=ray.intersectObjects(soil,false)[0];if(hitPlot){const n=soil.indexOf(hitPlot.object);stopLayout();startLayout(n+18);placement.origin=[e.clientX,e.clientY];return}
+   const hitPlot=ray.intersectObjects(soil.filter(m=>m.visible),false)[0];if(hitPlot){const n=soil.indexOf(hitPlot.object);stopLayout();startLayout(n+18);placement.origin=[e.clientX,e.clientY];return}
    const items=furnishingNames.map((_,i)=>i).filter(i=>isPlaced(i));
    const hits=items.map(i=>[i,ray.intersectObject(objectAt(i),true)[0]?.distance??Infinity]).sort((a,b)=>a[1]-b[1]);
    const i=hits[0][1]<Infinity?hits[0][0]:items.find(j=>blocks(j,v.x,v.z));
@@ -192,4 +195,19 @@ function chooseFurniture(){
  startLayout(12);if(!placement)return;
  $('cancelMove').hidden=true;placement.selecting=true;stamp.visible=false;$('placeBtn').hidden=true;
  $('itemName').textContent='Sắp xếp vườn';$('locationHint').textContent='Chọn vật để dời · Lăn chuột hoặc chụm để zoom'
+}
+function packItem(){
+ if(!placement||placement.selecting||placement.paint||visiting)return;
+ const i=placement.i;
+ if((i!==6&&i<17)||!isPlaced(i))return;
+ if(i===6)s.stored=true;else s.packed.push(i);
+ stopLayout();syncFurniture();refresh();refreshOrchard();ui();chooseFurniture()
+}
+function storedList(){
+ const ids=s.packed.slice().sort((a,b)=>a-b);
+ return '<h3>Ruộng và cây · '+ids.length+'</h3><p>Chọn trong Xây dựng rồi bấm Cất kho. Cây đã tưới và cây ăn quả vẫn lớn trong kho.</p>'+ids.map(i=>{
+ const p=i>=18&&i<54?s.plots[i-18]:null;
+ const label=p?crops[p.k][1]+" "+crops[p.k][2]+(ripe(p)?' · Đã chín':p.wet?' · Đang lớn':' · Cần tưới'):i>=54?(fruitStage(s.orchard[i-54])===4?'Đã chín':'Đang lớn'):i===17?'Trang trí':s.tilled[i-18]?'Đã xới':'Đất trống';
+ return '<div class="row"><span>'+furnishingNames[i]+'<small>'+label+'</small></span><button onclick="startLayout('+i+')">Đặt lại</button></div>'
+ }).join('')
 }

@@ -60,11 +60,11 @@ function refreshOrchard(){
  for(const [i,g] of groves)if(i>=54+s.orchard.length&&placement?.i!==i)g.visible=false;
  s.orchard.forEach((o,j)=>{
   let i=54+j;if(placement?.i===i)return;
-  growModel(i,o.k,fruitStage(o));const g=groves.get(i);g.visible=true;g.position.set(site(i)[0],0,site(i)[1])
+  growModel(i,o.k,fruitStage(o));const g=groves.get(i);g.visible=isPlaced(i);g.position.set(site(i)[0],0,site(i)[1])
  })
 }
 function pickTree(i){
- const o=s.orchard[i-54];if(!o||visiting)return;
+ const o=s.orchard[i-54];if(!o||!isPlaced(i)||visiting)return;
  visitSite(i,()=>{
   if(Date.now()<o.due)return note(varieties[o.k][1]+' · Còn '+timeLabel(o.due-Date.now()));
   beginHarvest(i,o)

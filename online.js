@@ -53,6 +53,8 @@ function decodeGarden(body,guest=false){
  v.orchard??=[];v.fruit??=[0,0,0];
  check(Array.isArray(v.orchard)&&v.orchard.length<=12&&v.orchard.every((o,j)=>int(o.k,2)&&int(o.start)&&int(o.due)&&o.due>o.start&&v.layout[54+j]));
  check(Array.isArray(v.fruit)&&v.fruit.length===3&&v.fruit.every(n=>int(n)));
+ v.packed??=[];
+ check(Array.isArray(v.packed)&&v.packed.length<=49&&new Set(v.packed).size===v.packed.length&&v.packed.every(i=>int(i,65)&&((i>=17&&i<18+v.plots.length)||(i>=54&&i<54+v.orchard.length))));
  v.ground??={};v.tilled??=v.plots.map(Boolean);
  check(Array.isArray(v.tilled)&&v.tilled.length<=36&&Object.entries(v.ground).every(([k,t])=>/^-?[0-9]{1,2},-?[0-9]{1,2}$/.test(k)&&['road','grass','flowers'].includes(t)));
  check(Array.isArray(v.cuts)&&v.cuts.every(k=>int(k,2))&&typeof v.weather==='string'&&Object.hasOwn(climate,v.weather)&&int(v.skyStart)&&Number.isFinite(v.nextWeather)&&int(v.day)&&int(v.dayStart));
@@ -67,7 +69,7 @@ function decodeGarden(body,guest=false){
 }
 function publicBody(){
  const {land,cuts,stored,ground,tilled,layout,weather,skyStart,nextWeather,day,dayStart,plots,pens}=s;
- return JSON.stringify({ticket:social.ticket,rations:s.feed,orchard:s.orchard,ground,tilled,land,cuts,stored,layout,weather,skyStart,nextWeather,day,dayStart,plots,pens:pens.map(({built,due})=>({built,due,stock:0}))})
+ return JSON.stringify({ticket:social.ticket,rations:s.feed,packed:s.packed,orchard:s.orchard,ground,tilled,land,cuts,stored,layout,weather,skyStart,nextWeather,day,dayStart,plots,pens:pens.map(({built,due})=>({built,due,stock:0}))})
 }
 function remember(key,rev,body){
  keepLocal('key',key);keepLocal('rev',rev);keepLocal('base',body);
@@ -257,7 +259,7 @@ function applyVisit(data){
   if(code[0]==='w'?v.plots[j]?.wet:v.pens[j]?.due){social.help=null;note('Đã giúp bạn chăm vườn!');ping(810)}
  }
  // Assign only allowed fields; never load a visitor's wallet, inventory or settings.
- for(const k of ['orchard','land','cuts','stored','ground','tilled','layout','weather','skyStart','nextWeather','day','dayStart','plots','pens'])s[k]=v[k];
+ for(const k of ['packed','orchard','land','cuts','stored','ground','tilled','layout','weather','skyStart','nextWeather','day','dayStart','plots','pens'])s[k]=v[k];
  $('gardenName').textContent='Vườn của '+cleanName(data.name);
  for(let i=0;i<18;i++){
   const [x,z]=site(i),g=objectAt(i);
@@ -372,7 +374,7 @@ function guestTap(e){
   return visitSite(j,()=>offerHelp('f',j),types[j][1])
  }
  const p=s.plots[i];
- if(!p||p.wet||ripe(p))return note('Ô này không cần tưới');
+ if(!isPlaced(i+18)||!p||p.wet||ripe(p))return note('Ô này không cần tưới');
  const v=soil[i].position;
  travel(v.x,v.z+.45,()=>offerHelp('w',i),'Tưới giúp')
 }

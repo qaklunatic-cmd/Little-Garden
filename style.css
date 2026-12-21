@@ -118,3 +118,5 @@ body[data-tool=move] [data-mode=move],body[data-tool=grass] [data-mode=grass],bo
 .petMood{position:fixed;transform:translate(-50%,-100%);pointer-events:none;z-index:1;font-size:20px;filter:drop-shadow(0 2px 2px #66332277)} .editing .petMood{display:none}
 
 @media(max-width:630px){.editing #editTools{flex-wrap:wrap;width:96vw;justify-content:center}#buildTray{top:106px!important}}
+
+#packBtn{background:#ffdfaa}#packBtn[hidden]{display:none}@media(max-width:520px){#designer:not([hidden]){flex-wrap:wrap;justify-content:center}#designer div{width:100%;text-align:center}}

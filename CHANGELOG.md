@@ -1,5 +1,12 @@
 # Little Garden · Nhật ký thay đổi
 
+## v2.0.2 · Góc yêu thương
+
+- Chạm chó hoặc mèo đang đi, nghỉ hay ngủ. Bé chờ nhân vật đến gần, nằm xuống và nhắm mắt. Khi được vuốt ve, bé cười, ửng má và vẫy đuôi, kèm trái tim.
+- Nữ, Nam và Unknown vuốt ve liên tục. Di chuyển, nhảy hoặc chọn việc khác để dừng. Xoay camera vẫn tiếp tục vuốt ve.
+- Vịt trắng khăn xanh và heo hồng đeo chuông là hai mẫu Tripo mới. Vịt bơi và cúi mỏ ăn, heo di chuyển quanh chuồng và tới máng ăn.
+- Chọn **Xây dựng → chạm ô ruộng hoặc cây → Cất kho**. Trong **Kho đồ**, bấm **Đặt lại** rồi chọn vị trí. Áp dụng cho ô ruộng (kể cả cây đang trồng), cây ăn quả, cây bóng mát và thông Noel. Giữ nguyên trạng thái xới đất và thời điểm thu hoạch. Ô cất trong kho không nhận nước mưa. Đặt lại miễn phí.
+
 ## v2.0.1 · Mùa trái ngọt
 
 - Mở **Trồng cây → Cây ăn quả & kho trái cây** hoặc **Xây dựng → Cây quả**. Chọn chỗ trống, xác nhận và đợi nhân vật tới trồng. Mỗi vườn có thể trồng 12 cây. Di dời cây giữ nguyên tiến độ.
@@ -13,7 +20,7 @@
 
 - Vịt cho trứng sau 5 phút kể từ khi cho ăn.
 - Trong Xây dựng, lăn chuột quanh điểm muốn xem hoặc dùng hai ngón để thu phóng và dịch góc nhìn.
-- Chó Corgi và mèo mướp đi dạo, ngủ và thể hiện cảm xúc bằng cử chỉ và biểu tượng. Chạm khi bé ngủ để nhân vật Nữ, Nam hoặc Unknown đến vuốt ve. Thú cưng hoạt động riêng trên từng máy và không tham gia sản xuất.
+- Chó Corgi và mèo mướp đi dạo, ngủ và thể hiện cảm xúc bằng cử chỉ và biểu tượng. Chạm vào bé để nhân vật Nữ, Nam hoặc Unknown đến vuốt ve. Thú cưng hoạt động riêng trên từng máy và không tham gia sản xuất.
 - Mẫu 3D chó, mèo, bò, cừu, gà tạo bằng Tripo theo mô tả từ tranh tham khảo. Game điều khiển bước chân, cử động đầu, đuôi và động tác ăn của vật nuôi bằng mã trong companions.js.
 
 ## 2.0 · Dạo quanh vườn

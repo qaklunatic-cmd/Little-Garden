@@ -619,7 +619,7 @@ function animal(i){
  }
  flush(part);return g
 }
-for(let j=0;j<2;j++){let a=animal(0);duckPond.add(a);stockActors.push({a,i:0,j})}
+for(let j=0;j<2;j++){let a=animal(0);duckPond.add(a);dressAnimal(a,0);stockActors.push({a,i:0,j})}
 function populate(i){
  let [x,z]=site(i),p=pens3D[i];
  if(!p||p.done)return;
@@ -638,7 +638,7 @@ function populate(i){
  }
  flush(p.g);
  for(let j=0;j<(i===1?3:1);j++){
- let a=animal(i);p.g.add(a);if([1,3,4].includes(i))dressAnimal(a,i);stockActors.push({a,i,j})
+ let a=animal(i);p.g.add(a);if([1,2,3,4].includes(i))dressAnimal(a,i);stockActors.push({a,i,j})
  }
 }
 for(let i=1;i<6;i++){
@@ -664,7 +664,7 @@ function animateStock(time){
   let delta=facing-a.rotation.y;
   a.rotation.y+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-dt*7));
   let step=Math.sin(time*(bird?13:8)+j),bite=k*(.76+.24*Math.sin(time*(bird?11:6)+j));
-  a.position.set(X,water?.071+.014*Math.sin(u*5)+bite*(i?.07:-.055):.025+Math.abs(step)*speed*.032,Z);
+  a.position.set(X,water?.01+.014*Math.sin(u*5)+bite*(i?.07:-.055):.025+Math.abs(step)*speed*.032,Z);
   if(water)pondFx.ducks.value[j].set(X,Z);
   a.rotation.x=water?bite*(i?-.52:.51):.085*bite;
   a.rotation.z=water?.08*Math.cos(u*4):.045*step*speed;
@@ -691,8 +691,8 @@ function visitLand(){
  travel(clamp(z[2],-8,8),3.25,landMenu,z[0])
 }
 let pending=null,idleTime=0;
-function perform(name,x,z){idleTime=0;action={name,angle:Math.atan2(x-farmer.position.x,z-farmer.position.z)}}
-function travel(x,z,fn,name){
+function perform(name,x,z){endPat();idleTime=0;action={name,angle:Math.atan2(x-farmer.position.x,z-farmer.position.z)}}
+function travel(x,z,fn,name){endPat();
  if(gathering)return;
  standUp();
  if(cutting)return;
@@ -703,7 +703,7 @@ function travel(x,z,fn,name){
  if(far){route=pathTo(x,z);if(!route.length)return note('Không tìm thấy lối đi')}
  pending={fn,name,x,z};followPlayer()
 }
-function goPlot(i,whole=false){
+function goPlot(i,whole=false){if(!isPlaced(i+18))return;
  let v=soil[i].position,dx=farmer.position.x-v.x,dz=farmer.position.z-v.z,a=Math.atan2(dx,dz);
  if(!whole&&!s.plots[i]&&s.tilled[i]&&!selectedSeed)return seedMenu(i);
  let selected=seed;
@@ -713,7 +713,7 @@ function goPlot(i,whole=false){
   const old=seed;seed=selected;act(i);seed=old;ui()
  },whole?'Tưới luống':s.plots[i]?crops[s.plots[i].k][2]:s.tilled[i]?crops[selected][2]:'Xới đất')
 }
-function cancelTrip(){pending=null;if(!cutting)route=[]}
+function cancelTrip(){endPat();pending=null;if(!cutting)route=[]}
 function scenePick(e){
  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);
  const benchHit=ray.intersectObject(ornaments[12],true)[0];
@@ -764,12 +764,12 @@ function refresh(){syncMap();
  rain.visible=wetNow();
  soil.forEach((m,i)=>{
  if(plants[i])scene.remove(plants[i]);plants[i]=null;
- let p=s.plots[i],tag=tags[i];m.visible=i<s.plots.length;
+ let p=s.plots[i],tag=tags[i];m.visible=isPlaced(i+18)||placement?.i===i+18;
  const [x,z]=site(18+i);m.position.set(x,.15,z);plotGroups[i].position.set(x,0,z);plotGroups[i].visible=m.visible;
  plotGroups[i].userData.lines.visible=!p&&!!s.tilled[i];
  m.material.color.set(p?.wet?0x341609:p||s.tilled[i]?0x753418:0xae7641);
- tag.hidden=!p||(visiting&&ripe(p))||(!ripe(p)&&p.wet);tag.innerHTML=tag.hidden?'':cropBadges[+ripe(p)];tag.setAttribute('aria-label',ripe(p)?'Thu hoạch':'Tưới nước');
- if(!p)return;
+ tag.hidden=!m.visible||!p||(visiting&&ripe(p))||(!ripe(p)&&p.wet);tag.innerHTML=tag.hidden?'':cropBadges[+ripe(p)];tag.setAttribute('aria-label',ripe(p)?'Thu hoạch':'Tưới nước');
+ if(!p||!m.visible)return;
  let stage=stageOf(p);
  let a=makeGardenPlant(crops[p.k][0],stage);
  if(stage===1)a.scale.multiplyScalar(.68);
@@ -837,7 +837,7 @@ refresh();updateCamera(1);if(matchMedia('(pointer:fine)').matches)note('WASD đ�
 
 function pick(e){
  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);
- let hit=ray.intersectObjects(soil.concat(plants.filter(Boolean)),false)[0];return hit?Math.max(soil.indexOf(hit.object),plants.indexOf(hit.object)):-1
+ let hit=ray.intersectObjects(soil.filter(m=>m.visible).concat(plants.filter(Boolean)),false)[0];return hit?Math.max(soil.indexOf(hit.object),plants.indexOf(hit.object)):-1
 }
 function highlight(i){
  if(hover>=0)soil[hover].material.emissive.set(0);
@@ -858,7 +858,7 @@ function passable(x,z){
  if(z>3.93&&(!s.land||x<(s.land>=2?-8.32:-4.31)||x>(s.land===4?8.32:s.land===3?4.3:.73)))return false;
  
  
- for(let i=54;i<54+s.orchard.length;i++)if(blocks(i,x,z))return false;
+ for(let i=54;i<54+s.orchard.length;i++)if(isPlaced(i)&&blocks(i,x,z))return false;
  for(let i=0;i<18;i++)if(isPlaced(i)&&blocks(i,x,z))return false;
  return !timber.some(t=>t.g.visible&&Math.hypot(x-t.g.position.x,z-t.g.position.z)<.45)
 }
@@ -908,7 +908,7 @@ function movePlayer(dt,now){
  if(CH)playBase(CH,clip,.14,airborne?1.18:clamp(v/CH.gs[clip],.65,2.4));
  return true
 }
-function jump(){
+function jump(){endPat();
  if(gathering)return;
  if(sitting)return standUp();
  if(!modal.open&&!cutting&&!vy){followPlayer();vy=5.95;airborne=.001}
@@ -923,7 +923,7 @@ function interact(){
  if(Math.hypot(v.x-site(16)[0]-1,v.z-site(16)[1]-2)<1.46)return house();
  for(let i=0;i<6;i++)if(isPlaced(i)&&siteDistance(i)<(i?2.63:2.91))return visitPen(i);
  let best=2.15,index=-1;
- soil.forEach((m,i)=>{let dx=m.position.x-v.x,dz=m.position.z-v.z;
+ soil.forEach((m,i)=>{if(!m.visible)return;let dx=m.position.x-v.x,dz=m.position.z-v.z;
  let cost=Math.hypot(dx,dz)-.49*(dx*Math.sin(farmer.rotation.y)+dz*Math.cos(farmer.rotation.y));
  if(cost<best&&Math.hypot(dx,dz)<2.15){best=cost;index=i}});
  if(index>=0)goPlot(index);else note('Đến gần luống, ao hoặc chuồng')
@@ -997,7 +997,7 @@ async function loadAvatar(id,initial=false){
    c=CHARS[id]=id==='u'?buildUnknown(g):buildChar(g)
   }
   if(request!==avatarRequest)return;
-  if(gathering)return;if(CH)farmer.remove(CH.root);CH=c;farmer.add(c.root);if(!visiting)s.avatar=id;idleTime=0;ui()
+  if(gathering)return;endPat();if(CH)farmer.remove(CH.root);CH=c;farmer.add(c.root);if(!visiting)s.avatar=id;idleTime=0;ui()
  }catch(err){console.error(err);note('Không tải được nhân vật');if(!CH&&id!=='f')loadAvatar('f',true)}
 }
 loadAvatar(visiting?localAvatar():s.avatar,true);
@@ -1006,7 +1006,7 @@ setInterval(updateGrowth,1000);
 function cut(t){
  if(gathering||cutting||t.btn.hidden||!clearing())return;
  cancelTrip();velocity.set(0,0);cutting=t;t.elapsed=0;syncMap();
- let v=t.g.position;route=pathTo(v.x-.69,v.z);action={name:'chop',angle:Math.PI/2};
+ endPat();let v=t.g.position;route=pathTo(v.x-.69,v.z);action={name:'chop',angle:Math.PI/2};
  if(!route.length){cutting=null;syncMap();note('Hãy đến gần cây hơn');action=null}
 }
 function animateFarmer(i,name){
@@ -1228,10 +1228,10 @@ function syncHouse(){
 
 
 function syncFurniture(){
- syncHouse();renderGround();
+ syncHouse();renderGround();orchardTree.visible=isPlaced(17);
  const [x,z]=site(15);
  sites[6].position.set(x,1,z);sites[6].updateMatrixWorld();
- const key=JSON.stringify([s.layout,s.ground,s.plots.length])+s.pens.map(p=>+p.built).join('')+s.stored;
+ const key=JSON.stringify([s.layout,s.packed,s.ground,s.plots.length])+s.pens.map(p=>+p.built).join('')+s.stored;
  if(meadow.userData.key===key)return;
  meadow.userData.key=key;
  for(const m of meadow.children)m.dispose?.();
@@ -1283,6 +1283,7 @@ function tick(now){
  }else if(pending){
  const job=pending;pending=null;
  if(Math.hypot(job.x-farmer.position.x,job.z-farmer.position.z)<.45)job.fn()
+ }else if(petting){patLoop(dt)
  }else if(action){
  farmer.rotation.y=action.angle;
  if(CH){if(CH.base===action.name){CH.clips[action.name].a.reset().play();CH.clips[action.name].s.reset().play()}playBase(CH,action.name,.12,cutting?1.55:1.68)}
@@ -1307,6 +1308,7 @@ function tick(now){
  skyTick(dt,now);r.render(scene,cam);requestAnimationFrame(tick)
 }
 requestAnimationFrame(tick)
+
 
 
 
