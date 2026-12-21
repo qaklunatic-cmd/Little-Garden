@@ -77,6 +77,11 @@ function decodeGarden(body,guest=false){
  for(const p of v.plots)if(p!==null)check(p&&int(p.k,6)&&Number.isFinite(p.total)&&p.total>0&&Number.isFinite(p.left)&&(p.finish==null||Number.isFinite(p.finish)));
  for(const p of v.pens)check(p&&typeof p.built==='boolean'&&int(p.due)&&int(p.stock));
  if(!guest){
+  if(v.tripNo!=null)check(int(v.tripNo));
+  if(v.trip!=null){
+   const t=v.trip;
+   check(int(v.nextVan)&&int(t.until)&&t.until>v.nextVan&&int(t.veg,7)&&int(t.pen,4)&&int(t.crop,6)&&Array.isArray(t.done)&&[3,4].includes(t.done.length)&&t.done.every(b=>typeof b==='boolean'))
+  }
   if(v.nextVan!=null)check(int(v.nextVan));
   if(v.cook!=null){
    const c=v.cook;

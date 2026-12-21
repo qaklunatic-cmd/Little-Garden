@@ -39,16 +39,6 @@ function mill(i){
  if(!s.bag[i])return;
  s.bag[i]--;s.feed+=meal[i];ping(690);ui();ranchMenu('feed')
 }
-function mixed(){
- let i=s.contract,k=s.shipments%crops.length;
- return {i,k,pay:types[i][6]+crops[k][5]+14,ok:s.pens[i].stock>0&&s.bag[k]>0}
-}
-function shipMixed(){if(!canShip())return;
- let {i,k,pay,ok}=mixed();if(!ok)return;
- s.bag[k]--;s.pens[i].stock--;s.cash+=pay;s.shipments++;sendVan();
- for(let n=1;n<=types.length;n++){let j=(i+n)%types.length;if(s.pens[j].built){s.contract=j;break}}
- ui();ping(940);note('Giao giỏ nông trại • +'+pay+' xu')
-}
 function sellProduct(i){
  if(!s.pens[i].stock)return;s.pens[i].stock--;s.cash+=types[i][6];ping();ui();ranchMenu('store')
 }
@@ -95,11 +85,7 @@ function tend(i){
 }
 let orderTab=0;
 function drawOrders(){
- const {i,k,ok,pay}=mixed();
- const line=(name,n,need)=>'<div class="row"><span>'+name+'</span><b class="'+(n>=need?'done':'')+'">'+n+'/'+need+'</b></div>';
- $('order').innerHTML='<div class="tabs"><button class="'+(!orderTab?'primary':'')+'" onclick="orderTab=0;ui()">Rau quả</button><button class="'+(orderTab?'primary':'')+'" onclick="orderTab=1;ui()">Nông trại'+(ok?' •':'')+'</button></div>'+
- (orderTab?'<label>GIỎ NÔNG TRẠI #'+(s.shipments+1)+'</label>'+line(crops[k][1]+' '+crops[k][2],s.bag[k],1)+line(types[i][7]+' '+types[i][5],s.pens[i].stock,1)+'<button onclick="market(shipMixed)" '+(ok?'':'disabled')+'>Giao · +'+pay+' xu</button>':'<label>ĐƠN RAU #'+(s.orders+1)+'</label>'+needs().map((n,j)=>n?line(crops[j][1]+' '+crops[j][2],s.bag[j],n):'').join('')+'<button onclick="market(deliver)" '+(ready()?'':'disabled')+'>Giao · +'+reward()+' xu</button>');
- orderExtras();$('herd').textContent='Chăn nuôi'+(herdTypes.some((_,j)=>ripePen(j))?' •':'');
+ drawVan();$('herd').textContent='Chăn nuôi'+(herdTypes.some((_,j)=>ripePen(j))?' •':'');
  $('feedCount').textContent=s.feed+' cám'
 }
 // Upgrade each six-cell bed once, preserving crop objects, stored flags and newer 3x3 beds.
@@ -145,6 +131,7 @@ function expandOldFields(){
  Object.assign(s,{legacy:0,layout:next,plots:out,tilled:flags,packed:stored})
 }
 expandOldFields();
+advanceSchedule(Date.now(),false);
 
 
 ui()

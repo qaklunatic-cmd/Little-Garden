@@ -1,7 +1,7 @@
 'use strict';
 s.cook??={stock:[0,0,0,0],batch:null,earned:false,xp:0};
 s.nextVan??=0;
-const vanHere=()=>Date.now()>=s.nextVan;
+const vanHere=()=>!!s.trip&&Date.now()>=s.nextVan&&Date.now()<s.trip.until;
 const dishes=[
  ['🥧 Bánh trứng vịt',4,[['bag',4,2],['egg',0,1]]],
  ['🍓 Mứt dâu táo',6,[['bag',2,2],['fruit',0,1]]],
@@ -55,36 +55,97 @@ function sellDish(i){
  s.cook.stock[i]--;s.cash+=dishValue(i);ui();homeBar();kitchenMenu();ping()
 }
 function kitchenTick(){
- const b=s.cook.batch,btn=$('cookClock'),wait=$('vanClock');
+ const b=s.cook.batch,btn=$('cookClock');
  if(b&&btn){btn.disabled=b.due>Date.now();btn.textContent=btn.disabled?cookTimeLeft(b.due):'Nhận món'}
  if($('cookLabel'))$('cookLabel').textContent=b?'Bếp '+(b.due>Date.now()?cookTimeLeft(b.due):'✓'):'Bếp';
- if(wait){if(vanHere()){ui();note('Xe nhận hàng đã tới cổng!')}else wait.textContent=cookTimeLeft(s.nextVan)}
+ updateVan()
 }
-function sendVan(){
- s.bulk=false;s.nextVan=Date.now()+600000+Math.floor(Math.random()*1200001);
- vanDeparture=performance.now();orderTab=0
+// Arrival identifies the trip, including callbacks queued before the farmer reaches the gate.
+const minutesBetween=(lo,hi)=>60000*lo+Math.floor(Math.random()*((hi-lo)*60000+1));
+function startTrip(){
+ const n=s.tripNo??s.orders+s.shipments;
+ s.tripNo=n+1;
+ const pens=types.map((_,i)=>i).filter(i=>i<5&&s.pens[i].built);
+ s.trip={until:s.nextVan+minutesBetween(30,45),veg:n%offers.length,pen:pens[n%pens.length]??0,
+  crop:n%crops.length,done:Array(s.plots.length>=24?4:3).fill(false)};
+ orderTab=0
 }
-function shipDish(i){
- if(!canShip()||!s.cook.stock[i])return;
- const pay=dishValue(i)+10;s.cash+=pay;s.cook.stock[i]--;s.cook.xp++;sendVan();ui();ping(940);note('+'+pay+' xu · +1 điểm bếp')
+function closeTrip(at,animate){
+ s.trip=null;s.nextVan=at+minutesBetween(10,30);orderTab=0;
+ if(animate)vanDeparture=performance.now();
+ if($('tripSheet')&&modal.open)modal.close()
 }
-function orderExtras(){
- if(!vanHere()){$('order').innerHTML='<label>🚚 XE TIẾP THEO</label><b id="vanClock">'+cookTimeLeft(s.nextVan)+'</b>';return}
- const tabs=$('order').querySelector('.tabs');
- tabs.children[0].textContent='Rau';tabs.children[1].textContent='Trại';
- tabs.children[1].classList.toggle('primary',orderTab===1);
- tabs.insertAdjacentHTML('beforeend','<button class="'+(orderTab===2?'primary':'')+'" onclick="orderTab=2;ui()">Bếp'+(s.cook.stock.some(Boolean)?' •':'')+'</button>');
- if(orderTab===2){
-  $('order').innerHTML=tabs.outerHTML+'<label>GIAO MỘT MÓN</label>'+(s.cook.stock.some(Boolean)?s.cook.stock.map((n,i)=>n?'<button onclick="market(()=>shipDish('+i+'))">'+dishes[i][0]+' +'+(dishValue(i)+10)+'</button>':'').join(''):'<small>Vào nhà nấu và nhận món trước khi giao.</small>')
+function advanceSchedule(now,animate){
+ if(visiting)return false;
+ let changed=false;
+ if(!s.nextVan)s.nextVan=now;
+ while(s.nextVan<=now){
+  if(!s.trip){startTrip();changed=true}
+  if(s.trip.until>now)break;
+  closeTrip(s.trip.until,animate&&now-s.trip.until<3000);
+  changed=true;
+  // Skip very long absences without replaying years of empty visits.
+  if(now-s.nextVan>604800000)s.nextVan=now
  }
+ return changed
+}
+function updateVan(){
+ if(visiting)return;
+ if(advanceSchedule(Date.now(),true)){
+  ui();note(vanHere()?'Xe mới đã tới cổng!':'Xe đã rời cổng. Hàng chưa giao vẫn ở trong kho.')
+ }
+ for(const id of ['vanClock','sheetClock'])if($(id))$(id).textContent=cookTimeLeft(s.trip?.until??s.nextVan)
+}
+const labelsVan=['Rau','Trại','Bếp','Sỉ'];
+function orderInfo(j,dish=-1){
+ const {veg,pen,crop}=s.trip;
+ const items=[];
+ let pay=10;
+ function add(store,id,name,n,price){
+  items.push({store,id,name,n});pay+=n*price
+ }
+ if(j===2){
+  if(dish<0)return {items,ok:s.cook.stock.some(Boolean)};
+  add(s.cook.stock,dish,dishes[dish][0],1,dishValue(dish))
+ }else if(j===1){
+  add(s.bag,crop,crops[crop][2],1,crops[crop][5]+2);
+  add(s.pens[pen],'stock',types[pen][5],1,types[pen][6]+2)
+ }else offers[veg].forEach((n,i)=>{if(n)add(s.bag,i,crops[i][2],n*(j===3?2:1),crops[i][5]+2)});
+ return {items,pay,ok:items.every(a=>a.store[a.id]>=a.n)}
+}
+function submitOrder(id,j,dish=-1){
+ if(!vanHere()||s.nextVan!==id||s.trip.done[j]!==false||j===2&&!dishes[dish])return;
+ const {ok,items,pay}=orderInfo(j,dish);
+ if(!ok)return;
+ if(!canShip())return market(()=>submitOrder(id,j,dish));
+ const sheet=modal.open&&$('tripSheet');
+ for(const a of items)a.store[a.id]-=a.n;
+ s.cash+=pay;s.trip.done[j]=true;
+ if(j===2)s.cook.xp++;else if(j===1)s.shipments++;else s.orders++;
+ const complete=s.trip.done.every(Boolean);
+ if(complete)closeTrip(Date.now(),true);
+ else orderTab=s.trip.done.findIndex(v=>!v);
+ ui();if(sheet&&!complete)vanMenu();ping(940);
+ note('+'+pay+' xu'+(complete?' · Đã giao hết, xe rời cổng!':j===2?' · +1 điểm bếp':' · Giao thành công'))
+}
+function orderBody(j){
+ if(s.trip.done[j])return '<small>✓ Đã giao</small>';
+ const button=i=>{
+  const {pay,ok}=orderInfo(j,i);
+  return '<button onclick="submitOrder('+s.nextVan+','+j+','+i+')" '+(ok?'':'disabled')+'>Giao +'+pay+' xu</button>'
+ };
+ if(j===2)return s.cook.stock.some(Boolean)?s.cook.stock.map((n,i)=>n?'<div class="row">'+dishes[i][0]+button(i)+'</div>':'').join(''):'<small>Giao 1 món bất kỳ. Thu trứng để mở bếp trong nhà.</small>';
+ return orderInfo(j).items.map(({store,id,name,n})=>'<div class="row"><span>'+name+'</span><b class="'+(store[id]>=n?'done':'')+'">'+store[id]+'/'+n+'</b></div>').join('')+button(-1)
+}
+function tripStatus(id){
+ const a=s.trip.done;
+ return '<small>🚚 '+a.filter(Boolean).length+'/'+a.length+' · Rời sau <b id="'+id+'">'+cookTimeLeft(s.trip.until)+'</b></small>'
+}
+function drawVan(){
+ if(!vanHere()){$('order').innerHTML='<small>🚚 Xe đến sau <b id="vanClock">'+cookTimeLeft(s.nextVan)+'</b></small>';return}
+ $('order').innerHTML=tripStatus('vanClock')+'<div class="tabs">'+s.trip.done.map((done,j)=>'<button class="'+(orderTab===j?'primary':'')+'" onclick="orderTab='+j+';ui()">'+labelsVan[j]+(done?' ✓':orderInfo(j).ok?' •':'')+'</button>').join('')+'</div>'+orderBody(orderTab)
 }
 function vanMenu(){
  if(!canShip())return;
- const m=mixed();
- show('🚚 Chọn một đơn','<p>Giao xong, xe tiếp theo sẽ đến sau 10–30 phút.</p>'+[
- ['Rau · '+needs().map((n,i)=>n?n+' '+crops[i][2]:'').filter(Boolean).join(', '),ready(),reward(),'deliver()'],
- ['1 '+crops[m.k][2]+' + 1 '+types[m.i][5],m.ok,m.pay,'shipMixed()'],
- ...dishes.map(([name],i)=>[name,s.cook.stock[i],dishValue(i)+10,'shipDish('+i+')'])
- ].map(([name,ok,pay,fn])=>'<div class="row">'+name+'<button '+(ok?'':'disabled')+' onclick="modal.close();'+fn+'">Giao +'+pay+'</button></div>').join(''))
+ show('Xe nhận hàng','<div id="tripSheet">'+tripStatus('sheetClock')+'<p>Giao từng đơn theo thứ tự bạn thích. Xe rời cổng ngay khi nhận đủ.</p>'+s.trip.done.map((_,j)=>'<h3>'+['Rau củ','Nông trại','Món ăn','Đơn sỉ'][j]+'</h3>'+orderBody(j)).join('')+'</div>')
 }
-

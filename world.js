@@ -439,7 +439,8 @@ function driveVan(now){
 function canShip(){return !visiting&&!indoors&&vanHere()&&Math.hypot(farmer.position.x,farmer.position.z-10.9)<.8}
 function market(fn){
  if(visiting||indoors||!vanHere())return;
- travel(0,10.9,()=>{if(canShip()){farmer.rotation.y=Math.PI/2;fn()}},'Xe nhận hàng')
+ const arrival=s.nextVan;
+ travel(0,10.9,()=>{if(arrival===s.nextVan&&canShip()){farmer.rotation.y=Math.PI/2;fn()}},'Xe nhận hàng')
 }
 
 

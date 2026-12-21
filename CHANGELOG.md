@@ -1,5 +1,11 @@
 # Little Garden · Nhật ký thay đổi
 
+## v2.0.8 · Chuyến xe nông trại
+
+- Mỗi chuyến có 3 đơn riêng gồm rau củ, nông trại và một món ăn tùy chọn. Vườn từ 24 ô có thêm đơn sỉ. Chạm từng thẻ hoặc bấm xe để xem cả danh sách.
+- Xe đỗ ngẫu nhiên 30–45 phút. Giao theo thứ tự bất kỳ, nhận xu từng đơn. Giao hết thì xe đi ngay. Hết giờ chỉ hủy đơn còn thiếu, hàng trong kho vẫn giữ nguyên.
+- Xe mới đến sau 10–30 phút tính từ lúc xe trước rời đi. Đồng hồ và các đơn đã giao được lưu khi thoát game. Vườn v2.0.7 đang chờ xe vẫn giữ giờ hẹn.
+
 ## v2.0.7 · Bếp vườn và xe nhận hàng
 
 - Thu trứng vịt hoặc gà rồi vào nhà để nhận bàn bếp. Nếu vị trí mặc định bị chiếm, mở Nội thất để đặt bếp từ kho.

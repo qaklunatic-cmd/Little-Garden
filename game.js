@@ -68,8 +68,6 @@ function stageOf(p){return !p?-1:ripe(p)?5:Math.min(4,Math.floor(5*(1-remaining(
 function seedMenu(plot=-1){
  show('Trồng cây','<button class="primary" onclick="fruitMenu()">🌳 Cây ăn quả & kho trái cây</button><p>Xới đất trước khi gieo, sau đó tưới một lần. Cây tự lớn kể cả khi đóng game.</p><div class="seedList">'+crops.map((c,k)=>[...c,k]).sort((a,b)=>a[3]-b[3]||a[4]-b[4]).map(([key,icon,name,cost,,,k])=>'<button onclick="choose('+k+','+plot+')" '+(cost>s.cash?'disabled':'')+'>'+icon+' '+name+'<small>'+(cost?cost+' xu':'Miễn phí')+' · '+timeLabel(duration(k))+'</small></button>').join('')+'</div><small>Thời gian tính theo phút và giây · 🪙 '+s.cash+' xu</small>')
 }
-const needs=()=>offers[s.orders%offers.length],ready=()=>needs().every((n,k)=>s.bag[k]>=n);
-const reward=()=>10+needs().reduce((v,n,k)=>v+n*(crops[k][5]+2),0);
 function note(t){$('toast').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',2200)}
 function ping(f=520){
  if(s.muted||!window.AudioContext)return;
@@ -84,17 +82,13 @@ function ui(){
  $('seeds').innerHTML='<button onclick="seedMenu()"><i>'+crops[seed][1]+'</i>Trồng cây ▴<small>'+crops[seed][2]+' · '+timeLabel(duration(seed))+'</small></button>';
  drawOrders();
  $('land').textContent=clearing()?'🪓 Dọn đất':s.land===4?'🌿 Đất vườn':'🌿 Mở vườn';
- if(vanHere()&&!orderTab&&s.plots.length>=24){
- let ok=needs().every((n,k)=>2*n<=s.bag[k]);
- $('order').innerHTML+='<button class="bulk" onclick="s.bulk&&needs().every((n,k)=>2*n<=s.bag[k])?market(wholesale):wholesale()">'+(s.bulk?(ok?'Giao sỉ +'+(reward()*2-10):'Đóng đơn sỉ'):'Xem đơn sỉ')+'</button>'+(s.bulk?'<small>'+needs().map((n,k)=>n?crops[k][1]+' '+s.bag[k]+'/'+n*2:'').join(' ')+' · '+(reward()*2-10)+' xu</small>':'')
- }
  hint();if(!saved)date.textContent+=' · ⚠ Chưa lưu';
 }
 let selectedSeed=false;
 function choose(k,plot=-1){seed=k;selectedSeed=true;modal.close();ping(420+60*k);ui();if(plot>=0)goPlot(plot)}
 function hint(i=-1){
  if(visiting)return;
- let p=s.plots[i], t=vanHere()&&ready()&&orderTab===0?'Đủ hàng rồi! Bấm Giao để nhận xu.':s.plots.some((p,j)=>isPlaced(j+18)&&ripe(p))?'Bấm cây có giỏ để thu hoạch':s.plots.some((p,j)=>isPlaced(j+18)&&p&&!p.wet)?'Bấm ô có bình tưới để tưới':s.plots.some((p,j)=>isPlaced(j+18)&&!p)?'Bấm đất trống để xới, rồi gieo hạt':'Cây đang lớn';
+ let p=s.plots[i], t=vanHere()&&!s.trip.done[orderTab]&&orderInfo(orderTab).ok?'Đủ hàng rồi! Bấm Giao để nhận xu.':s.plots.some((p,j)=>isPlaced(j+18)&&ripe(p))?'Bấm cây có giỏ để thu hoạch':s.plots.some((p,j)=>isPlaced(j+18)&&p&&!p.wet)?'Bấm ô có bình tưới để tưới':s.plots.some((p,j)=>isPlaced(j+18)&&!p)?'Bấm đất trống để xới, rồi gieo hạt':'Cây đang lớn';
  if(herdTypes.some((_,j)=>ripePen(j)))t='Vật nuôi đã có sản phẩm • Mở Chăn nuôi';if(clearing())t='Chạm 🪓 để chặt cây và mở luống mới';
  if(i>=0)t=p?crops[p.k][2]+' • '+(ripe(p)?'Thu hoạch':(p.wet?'Đã tưới':'Bấm để tưới')+' · còn '+timeLabel(remaining(p))) :!s.tilled[i]?'Xới đất':!selectedSeed?'Trồng cây': 'Gieo '+crops[seed][2]+' · '+crops[seed][3]+' xu';
  $('hint').textContent=t
@@ -144,10 +138,6 @@ function act(i){
  }else return note('Còn '+timeLabel(remaining(p))+' để thu hoạch');
  animateFarmer(i,clip);refresh();ui();hint(i)
 }
-function deliver(){
- if(!canShip()||!ready())return;
- let gain=reward();needs().forEach((n,k)=>s.bag[k]-=n);s.cash+=gain;s.bulk=false;s.orders++;sendVan();ui();ping(990);note('Giao thành công • +'+gain+' xu')
-}
 let lastGrowth='';
 function updateGrowth(){kitchenTick();
  const now=Date.now(),cycles=Math.floor((now-s.dayStart)/2400000);
@@ -178,7 +168,7 @@ const zones=[
  ['Vạt nắng',280,2.325,6,[[-.55,-1],[.5,1]]],
  ['Ven ao',450,6.75,6,[[.45,-1.45],[-.76,0],[.55,1.55]]]
 ];
-s.land??=0;s.cuts??=[];s.bulk??=false;
+s.land??=0;s.cuts??=[];
 const clearing=()=>s.land>0&&s.cuts.length<zones[s.land-1][4].length;
 const clearedLand=()=>s.land-Number(clearing());
 const bedOf=i=>i>=s.legacy?6+Math.floor((i-s.legacy)/9):i<12?Math.floor(i%4/2):Math.floor((i-12)/6)+2;
@@ -284,11 +274,5 @@ function finishCell(i,b){
 }
 
 
-function wholesale(){if(!vanHere())return;
- let qty=needs().map(n=>2*n),pay=2*reward()-10;
- if(s.bulk&&qty.every((n,k)=>n<=s.bag[k])){
- if(!canShip())return;qty.forEach((n,k)=>s.bag[k]-=n);s.cash+=pay;s.orders++;sendVan();s.bulk=false;ping(990);note('Giao sỉ • +'+pay+' xu')
- }else s.bulk=!s.bulk;
- ui()
-}
+
 
