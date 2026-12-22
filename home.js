@@ -12,7 +12,7 @@ const styles=[['Mật ong',0xffe6ab,0xc78550,0x519584],['Hồng đào',0xffc8be,
 const houseItems=[[0,-2.5,-1,0],[2,2.5,-2.5,0],[3,3,0,3],[4,1,0,0],[6,1,0,0],[1,-3.5,1.5,0],[5,3,2,0],[9,0,-2.5,0]];
 s.home??={level:0,wall:0,floor:0,items:houseItems};
 const cabin=new T.Scene(),lens=new T.OrthographicCamera(-6,6,5,-5,.1,100);
-let chairShift=null,houseView=null,roomEdit=false,chosen=null,roomZoom=1,roomYaw=.19,roomHistory=[],roomModels=[];
+let chairShift=null,houseView=null,roomEdit=false,chosen=null,roomZoom=1,roomYaw=Math.PI/4,roomHistory=[],roomModels=[];
 const shadeRoom=new T.HemisphereLight(0xfff7e9,0xffcda2,.85),sunRoom=new T.DirectionalLight(0xffe1af,.87);
 sunRoom.position.set(-3,10,5);sunRoom.castShadow=true;sunRoom.shadow.mapSize.set(1536,1536);
 Object.assign(sunRoom.shadow.camera,{left:-10,right:10,bottom:-10,top:10,near:.1,far:35});sunRoom.shadow.bias=-.0002;sunRoom.shadow.normalBias=.02;
@@ -126,9 +126,10 @@ function drawHouse(){
  for(let i=-w;i<=w;i++)box(0xe6ad73,i/2,1.98,z+.008,.018,2.48,.016);
  box(plank,0,.35,z,w,.69,.12);box(oat,0,.71,z,w,.09,.2);box(chest,0,3.33,z,w+.41,.17,.31);
  for(let a of [-1,1]){
-  box(chest,a*w/2,1.65,z,.22,3.4,.26);box(plank,a*w/2,.42,0,.15,.84,d);box(oat,a*w/2,.89,0,.22,.12,d);
+  box(chest,a*w/2,1.65,z,.22,3.4,.26);if(roomEdit||a*roomYaw<0){box(plank,a*w/2,.42,0,.15,.84,d);box(oat,a*w/2,.89,0,.22,.12,d);
   box(wall,a*w/2,1.86,z+.91,.16,2,1.87);box(chest,a*w/2,2.93,z+.91,.22,.12,1.95);
   box(plank,a*w/2,1.42,z+1.89,.2,2.95,.18);
+  }else box(oat,a*w/2,.045,0,.16,.09,d);
   const X=a*(w/2-1.86);
   box(chest,X,1.97,z+.05,2.16,2.07,.13);
   box(0x9edbe6,X,2,z+.135,1.93,1.83,.05);
@@ -157,17 +158,31 @@ function drawHouse(){
  roomRoot.updateMatrixWorld(true);homeBar()
 }
 function placeModel(g,[k,x,z,t]){g.position.set(x,0,z);g.rotation.y=t*Math.PI/2;g.updateMatrixWorld(true)}
+function flipRoom(){
+ if(!indoors||roomEdit)return;
+ roomYaw=-roomYaw;drawHouse();roomCam()
+}
 function roomCam(){
  const [,w,d]=roomSize(),aspect=innerWidth/innerHeight;
- const pitch=roomEdit?1.52:.76,yaw=roomEdit?0:roomYaw;
+ const pitch=roomEdit?Math.PI/2-.0001:Math.atan(1/Math.sqrt(2)),yaw=roomEdit?0:roomYaw;
  view.yaw=view.yawT=yaw;
- const width=w*Math.cos(yaw)+d*Math.abs(Math.sin(yaw)),depth=d*Math.cos(yaw)+w*Math.abs(Math.sin(yaw));
- const H=Math.max((width+.95)/aspect,(depth*Math.sin(pitch)+3.6*Math.cos(pitch)+.85)*innerHeight/Math.max(170,innerHeight-145))/roomZoom;
- const center=new T.Vector3(0,roomEdit?.15:1.12,0);
- if(roomZoom>1)center.lerp(farmer.position,Math.min(.75,roomZoom-1));
- lens.left=-H*aspect/2;lens.right=-lens.left;lens.top=H/2;lens.bottom=-H/2;lens.updateProjectionMatrix();
+ const span=(w+d)/Math.sqrt(2);
+ const width=roomEdit?w:span;
+ const height=roomEdit?d:span*Math.sin(pitch)+3.95*Math.cos(pitch);
+ const hidden=document.body.classList.contains('scenic');
+ const top=hidden?0:$('homeHead').getBoundingClientRect().bottom;
+ const bottom=hidden?0:innerHeight-$('homeBottom').getBoundingClientRect().top;
+ const H=Math.max((width+.85)/aspect,(height+.6)*innerHeight/Math.max(130,innerHeight-top-bottom))/roomZoom;
+ const center=new T.Vector3(0,roomEdit?0:1.45,0);
+ if(roomZoom>1){
+  const focus=farmer.position.clone();focus.y=.8;
+  center.lerp(focus,Math.min(1,roomZoom-1))
+ }
+ const offset=(top-bottom)*H/(2*innerHeight);
+ lens.left=-H*aspect/2;lens.right=-lens.left;lens.top=H/2+offset;lens.bottom=-H/2+offset;lens.updateProjectionMatrix();
  lens.position.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(25).add(center);
  lens.lookAt(center);lens.updateMatrixWorld();
+
  const night=hour()<6||hour()>18;
  cabin.background=new T.Color(night?0x263847:0x537669);firelight.intensity=night?2.6:1.1;shadeRoom.intensity=night?.46:.85;
  sunRoom.intensity=night?.32:.92
@@ -177,7 +192,7 @@ function enterHome(){
  houseView={position:farmer.position.clone(),angle:farmer.rotation.y,view:{...view},goal:goalPoint.clone()};
  indoors=true;cancelTrip();standUp();keys.clear();velocity.set(0,0);seatBlend=airborne=vy=level=0;
  cabin.add(farmer);farmer.position.set(0,.02,roomSize()[2]/2-.85);farmer.rotation.y=Math.PI;
- document.body.classList.add('indoors');roomZoom=1;roomYaw=.19;roomEdit=false;roomHistory=[];grantKitchen();drawHouse();roomCam()
+ document.body.classList.add('indoors');roomZoom=1;roomYaw=Math.PI/4;roomEdit=false;roomHistory=[];grantKitchen();drawHouse();roomCam()
 }
 function leaveHome(){
  if(!indoors)return;
@@ -215,6 +230,7 @@ const homeMark=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({tran
 homeMark.rotation.x=-Math.PI/2;homeMark.visible=false;homeMark.renderOrder=999;cabin.add(homeMark);
 function homeBar(){
  if(!indoors)return;
+ $('flipRoom').hidden=roomEdit;
  const [,w,d]=roomSize();
  $('homeTitle').textContent=rooms[s.home.level][0]+' · '+w+' × '+d+'  ·  '+s.cash+' xu';
  $('homeTools').innerHTML=chosen?
@@ -307,7 +323,7 @@ function homeHit(e){
    if(!at)return note('Hãy để trống phía trước ghế');
    return travel(...at,()=>{
     farmer.position.set(at[0],.045,at[1]);velocity.set(0,0);farmer.rotation.y=angle;
-    roomYaw=clamp(Math.sin(angle)*.52,-.52,.52);chairShift=(dist-.14)/farmer.scale.x;sitting=true;idleTime=until=0;
+    chairShift=(dist-.14)/farmer.scale.x;sitting=true;idleTime=until=0;
     document.body.classList.add('seated');$('stand').hidden=false;
     if(CH)playBase(CH,'idle',.24)
    },'Ngồi ghế')
@@ -321,7 +337,7 @@ function homeKey(e,k){
  if(roomEdit){
   if(k==='r')rotatePiece();if(k==='enter')commitPiece();if(k==='z'&&!chosen)undoHome();return true
  }
- if(k==='q'||k==='r'){roomYaw=clamp(roomYaw+(k==='q'?.15:-.15),-.58,.58);return true}
+ if(k==='q'||k==='r'){if((k==='q')!==(roomYaw>0))flipRoom();return true}
  if(['e','f','enter'].includes(k)){travel(0,roomSize()[2]/2-.85,leaveHome,'Ra vườn');return true}
  return false
 }

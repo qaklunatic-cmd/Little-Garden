@@ -1,5 +1,11 @@
 # Little Garden · Nhật ký thay đổi
 
+## v2.0.10 · Tuyết Giáng sinh
+
+- Trong nhà, camera trực giao giữ góc ngang 45° và góc nâng 35,26°. Nút ↔ hoặc Q/R chọn một trong hai phía. Tường gần hạ thấp để tránh che đồ. Ngồi ghế không đổi hướng máy. Sắp xếp vẫn nhìn từ trên xuống.
+- Chạm đồng hồ và chọn Tuyết rơi. Bông tuyết có kích thước, tốc độ và hướng lượn khác nhau. Tuyết chỉ rơi ngoài trời, không tưới cây.
+- Tháng 12 tăng tần suất tuyết. Lần đầu mở vườn trong tháng 12 sau khi cập nhật có 6 phút tuyết chào mừng.
+
 ## v2.0.9 · Quà giao đủ chuyến
 
 - Mỗi khi xe đến, chọn ngẫu nhiên nông sản từ hạt có thể mua, cây đang trồng và hàng có trong kho. Ưu tiên hàng có sẵn hoặc kịp thu trong thời gian xe đỗ.

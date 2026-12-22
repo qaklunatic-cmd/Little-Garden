@@ -16,10 +16,12 @@ try{if(!visiting)s=JSON.parse(localStorage.getItem(KEY))||s}catch{saved=false}
 upgradeBeds(s);
 // The sky runs independently of the player's farming turns.
 s.skyStart??=Date.now()-450000;
+const december=()=>new Date().getMonth()===11;
+if(!visiting&&december()&&!s.winterWelcome){s.weather='snow';s.nextWeather=Date.now()+360000;s.winterWelcome=true}
 s.weather??=(s.day%4===0?'rain':'clear');
 s.nextWeather??=Date.now()+300000;
 s.stored??=false;s.packed??=[];
-const climate={clear:'☀ Nắng',cloudy:'⛅ Nhiều mây',rain:'🌧 Mưa',storm:'⛈ Giông',fog:'🌫 Sương'};
+const climate={clear:'☀ Nắng',cloudy:'⛅ Nhiều mây',rain:'🌧 Mưa',storm:'⛈ Giông',fog:'🌫 Sương',snow:'❄ Tuyết rơi'};
 const wetNow=()=>['rain','storm'].includes(s.weather);
 function hour(){
  const sec=((Date.now()-s.skyStart)%2400000+2400000)%2400000/1000;
@@ -32,7 +34,7 @@ function clockLabel(){
  if($('date').textContent!==txt)$('date').textContent=txt
 }
 function pickClimate(){
- let a=['clear','clear','clear','cloudy','cloudy','rain','storm','fog'].filter(k=>k!==s.weather);
+ let a=['clear','clear','clear','cloudy','cloudy','rain','storm','fog',...Array(december()?6:1).fill('snow')].filter(k=>k!==s.weather);
  return a[Math.floor(Math.random()*a.length)]
 }
 function setClimate(k){
@@ -40,7 +42,7 @@ function setClimate(k){
  if(wetNow())s.plots.forEach((p,i)=>{if(p&&!s.packed.includes(18+i))water(p)})
 }
 function skyMenu(){
- show('Bầu trời & thời tiết','<p>Đổi giờ ngắm vườn. Đồng hồ tiếp tục chạy từ giờ đã chọn. Đổi giờ chỉ thay đổi ánh sáng. Cây và vật nuôi tính theo phút thực.</p><div class="jump">'+[[6,'Bình minh'],[10,'Buổi sáng'],[18,'Hoàng hôn'],[21,'Ban đêm']].map(([n,t])=>'<button onclick="setHour('+n+')">'+t+'</button>').join('')+'</div><h3>Thời tiết</h3><div class="jump">'+Object.entries(climate).map(([k,t])=>'<button data-sky="'+k+'" onclick="chooseWeather(this.dataset.sky)">'+t+'</button>').join('')+'</div><small>Thời tiết tự đổi sau vài phút. Mưa và giông tưới cả vườn. Kéo chuột lên để nhìn trời.</small>')
+ show('Bầu trời & thời tiết','<p>Đổi giờ ngắm vườn. Đồng hồ tiếp tục chạy từ giờ đã chọn. Đổi giờ chỉ thay đổi ánh sáng. Cây và vật nuôi tính theo phút thực.</p><div class="jump">'+[[6,'Bình minh'],[10,'Buổi sáng'],[18,'Hoàng hôn'],[21,'Ban đêm']].map(([n,t])=>'<button onclick="setHour('+n+')">'+t+'</button>').join('')+'</div><h3>Thời tiết</h3><div class="jump">'+Object.entries(climate).map(([k,t])=>'<button data-sky="'+k+'" onclick="chooseWeather(this.dataset.sky)">'+t+'</button>').join('')+'</div><small>Thời tiết tự đổi sau vài phút. Mưa và giông tưới cả vườn. Tuyết chỉ thay đổi khung cảnh. Kéo chuột lên để nhìn trời.</small>')
 }
 function setHour(h){s.skyStart=Date.now()-(h<18?(h-6)*150:1800+(h-18)*50)*1000;modal.close();ui()}
 function chooseWeather(k){setClimate(k);modal.close();refresh();ui();if(wetNow())note('Mưa đã tưới cả vườn')}

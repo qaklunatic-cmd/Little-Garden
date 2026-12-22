@@ -1,4 +1,10 @@
-# Little Garden v2.0.9 · Quà giao đủ chuyến
+# Little Garden v2.0.10 · Tuyết Giáng sinh
+
+## v2.0.10 · Tuyết Giáng sinh
+
+- Trong nhà, camera trực giao giữ góc ngang 45° và góc nâng 35,26°. Nút ↔ hoặc Q/R chọn một trong hai phía. Tường gần hạ thấp để tránh che đồ. Ngồi ghế không đổi hướng máy. Sắp xếp vẫn nhìn từ trên xuống.
+- Chạm đồng hồ và chọn Tuyết rơi. Bông tuyết có kích thước, tốc độ và hướng lượn khác nhau. Tuyết chỉ rơi ngoài trời, không tưới cây.
+- Tháng 12 tăng tần suất tuyết. Lần đầu mở vườn trong tháng 12 sau khi cập nhật có 6 phút tuyết chào mừng.
 
 ## v2.0.9 · Quà giao đủ chuyến
 
@@ -24,7 +30,7 @@
 
 ## v2.0.6 · Tổ ấm
 
-- Bấm căn nhà hoặc nhấn E khi đứng gần cửa. Nhân vật đi đến cửa và vào phòng 3D. Chạm sàn hoặc dùng WASD để đi, kéo để đổi góc, cuộn hoặc dùng hai ngón để zoom. Chạm sô pha hay ghế đệm để ngồi. Chọn **Ra vườn**, chạm thảm mũi tên hoặc dùng E để trở ra.
+- Bấm căn nhà hoặc nhấn E khi đứng gần cửa. Nhân vật đi đến cửa và vào phòng 3D. Chạm sàn hoặc dùng WASD để đi, bấm ↔ để đổi góc, cuộn hoặc dùng hai ngón để zoom. Chạm sô pha hay ghế đệm để ngồi. Chọn **Ra vườn**, chạm thảm mũi tên hoặc dùng E để trở ra.
 - **Nội thất** có 14 mẫu, từ chậu cây 8 xu đến lò sưởi 65 xu. Nhà ban đầu tặng 8 món. Giới hạn 80 món tính cả đồ cất. Chọn thử miễn phí, chỉ thanh toán khi bấm Mua tại vị trí hợp lệ.
 - **Sắp xếp** chuyển góc nhìn từ trên cao. Kéo đồ hoặc chạm chọn rồi chạm điểm đến. Có thể xoay 90° (R), đặt (Enter), hủy (Esc), cất kho hoặc đặt lại miễn phí. Thảm nằm dưới đồ khác. Kiểm tra va chạm, vị trí nhân vật và đường ra cửa. Hoàn tác tối đa 24 bước trong lần vào nhà, lịch sử được đặt lại sau khi mua hoặc nâng cấp.
 - **Nâng cấp** mở phòng từ 8×6 lên 10×8 với 150 xu, sau đó lên 12×10 với 360 xu. Mỗi cấp giữ đồ đã đặt và thêm chi tiết mặt tiền. Có bốn bảng màu tường, rèm và sàn phối độc lập, đổi miễn phí.

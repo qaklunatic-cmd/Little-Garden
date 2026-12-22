@@ -801,6 +801,36 @@ function syncMap(){
 const particles=new T.BufferGeometry(),points=Float32Array.from({length:1500},()=>R()*22-11);
 particles.setAttribute('position',new T.BufferAttribute(points,3));
 const rain=new T.Points(particles,new T.PointsMaterial({size:.055,color:0xe4f9ff,transparent:true,opacity:.78}));scene.add(rain);
+// Soft flakes share one draw call. Wrap in world space, away from the camera.
+const flakeGeo=new T.BufferGeometry();
+flakeGeo.setAttribute('position',new T.BufferAttribute(Float32Array.from({length:3600*3},()=>Math.random()),3));
+const snowfall=new T.Points(flakeGeo,new T.ShaderMaterial({
+ uniforms:{seconds:{value:0},screenScale:{value:1}},
+ transparent:true,depthWrite:false,
+ vertexShader:`
+ uniform float seconds,screenScale;
+ varying float alpha;
+ void main(){
+  float seed=position.x*942.0;
+  float size=fract(seed*19.37);
+  float t=seconds;
+  vec3 p=vec3(mod(position.x*36.+t*.32,36.)-18.,mod(position.y*16.-t*(.78+size*.78),16.),position.z*42.-24.);
+  p.x+=.54*sin(t*.91+seed)+.21*sin(t*1.6+seed);
+  p.z+=.41*cos(t*.74+seed);
+  vec4 v=modelViewMatrix*vec4(p,1.);
+  gl_Position=projectionMatrix*v;
+  gl_PointSize=clamp(screenScale*(.035+.075*size)/max(1.,-v.z),1.4,12.);
+  alpha=(.62+.36*size)*smoothstep(.02,.42,p.y)*smoothstep(.8,3.,-v.z)*(1.-smoothstep(27.,46.,-v.z));
+ }`,
+ fragmentShader:`
+ varying float alpha;
+ void main(){
+  float d=length(gl_PointCoord-.5);
+  gl_FragColor=vec4(.91,.97,1.,alpha*(1.-smoothstep(.19,.5,d)));
+ }`
+}));
+snowfall.frustumCulled=false;snowfall.visible=false;scene.add(snowfall);
+
 function refresh(){syncMap();
  rain.visible=wetNow();
  soil.forEach((m,i)=>{
@@ -1026,7 +1056,7 @@ canvas.onpointermove=e=>{
   if(roomEdit){
    if(!drag.moved&&!chosen)homeHit({clientX:drag.x,clientY:drag.y});
    if(chosen)previewPiece(homePoint(e))
-  }else roomYaw=clamp(drag.yaw-dx*.006,-.58,.58);
+  }
   drag.moved=true;return
  }
  drag.moved=true;clearTimeout(hold);highlight(-1);
@@ -1165,8 +1195,8 @@ function skyTick(dt,now){
  const f=T.MathUtils.smoothstep(Math.sin(phase),-.27,.27),tw=4*f*(1-f),dark=1-f;
  pondFx.daylight.value=f;pondFx.rainfall.value=wetNow()?1:0;
  const w=s.weather,storm=w==='storm';
- weatherCover=skyMix(weatherCover,({clear:.105,cloudy:.59,rain:.81,storm:.98,fog:.51})[w],Math.min(1,dt*.85));
- mist=skyMix(mist,w==='fog'?1:0,Math.min(1,dt*.8));
+ weatherCover=skyMix(weatherCover,({clear:.105,cloudy:.59,rain:.81,storm:.98,fog:.51,snow:.66})[w],Math.min(1,dt*.85));
+ mist=skyMix(mist,w==='fog'?1:w==='snow'?.24:0,Math.min(1,dt*.8));
  const cover=weatherCover,flash=storm?Math.pow(Math.max(0,Math.sin(now*.00072)),160)*.34:0;
  const a=atmosphere;
  dome.position.copy(cam.position);
@@ -1391,7 +1421,13 @@ function tick(now){driveVan(now);
  if(indoors){r.render(cabin,lens);requestAnimationFrame(tick);return}
  if(rain.visible){for(let i=1;i<points.length;i+=3){points[i]-=dt*8;if(points[i]<0)points[i]+=11}particles.attributes.position.needsUpdate=true}
  plants.forEach((p,i)=>{if(p)p.rotation.z=.032*Math.sin(now*.002+i)});
- skyTick(dt,now);r.render(scene,cam);requestAnimationFrame(tick)
+ skyTick(dt,now);
+ snowfall.visible=s.weather==='snow';
+ if(snowfall.visible){
+  snowfall.material.uniforms.seconds.value=now*.001;
+  snowfall.material.uniforms.screenScale.value=canvas.height
+ }
+ r.render(scene,cam);requestAnimationFrame(tick)
 }
 requestAnimationFrame(tick)
 
