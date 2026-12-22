@@ -1,5 +1,14 @@
 # Little Garden · Nhật ký thay đổi
 
+## v2.1.0 · Sân chơi mùa đông
+
+- Tự sao lưu vườn cục bộ trước khi cập nhật nếu còn dung lượng. Xem [hướng dẫn lưu](HUONG-DAN-LUU.md).
+
+- Tuyết rơi xen kẽ từng đợt nhẹ và dày. Cỏ và lối đi trắng dần, tuyết tan khi trời đổi và tan nhanh hơn khi mưa.
+- Bước chân in trên tuyết, mờ nhanh hơn khi tuyết rơi dày. Không để dấu khi nhảy, trên ruộng, cầu và mặt nước.
+- Khi tuyết đã đọng, bấm ❄ để ném bóng tuyết theo hướng đang nhìn, đắp hoặc dỡ người tuyết. Đắp lại để đổi vị trí. Đây là hiệu ứng tạm thời trong phiên chơi, không tốn xu. Người tuyết tan khi hết tuyết.
+- Chọn Tuyết rơi ở đồng hồ để chơi bất cứ lúc nào. Tuyết không tưới cây và không thay đổi thời gian sản xuất.
+
 ## v2.0.10 · Tuyết Giáng sinh
 
 - Trong nhà, camera trực giao giữ góc ngang 45° và góc nâng 35,26°. Nút ↔ hoặc Q/R chọn một trong hai phía. Tường gần hạ thấp để tránh che đồ. Ngồi ghế không đổi hướng máy. Sắp xếp vẫn nhìn từ trên xuống.
@@ -162,4 +171,6 @@
 
 ## 1.0
 - Vườn 12 ô với bốn giống cây, đơn hàng, kho, nâng cấp và lưu cục bộ.
+
+
 

@@ -13,6 +13,14 @@ s.legacy=0;s.plots.push(...Array(6).fill(null));s.layout={};
 for(let i=0;i<18;i++)s.layout[18+i]=[(i<9?-2.5:2.5)+1.2*(i%3-1),1.2*(Math.floor(i%9/3)-1)];
 let saved=true;
 try{if(!visiting)s=JSON.parse(localStorage.getItem(KEY))||s}catch{saved=false}
+const saveRelease='2.1.0';
+if(!visiting&&saved&&readLocal('release')!==saveRelease){
+ try{
+  const body=localStorage.getItem(KEY);
+  if(body)keepLocal('preUpdate',body);
+  keepLocal('release',saveRelease)
+ }catch{console.warn('Không đủ dung lượng sao lưu trước cập nhật')}
+}
 upgradeBeds(s);
 // The sky runs independently of the player's farming turns.
 s.skyStart??=Date.now()-450000;
@@ -42,7 +50,7 @@ function setClimate(k){
  if(wetNow())s.plots.forEach((p,i)=>{if(p&&!s.packed.includes(18+i))water(p)})
 }
 function skyMenu(){
- show('Bầu trời & thời tiết','<p>Đổi giờ ngắm vườn. Đồng hồ tiếp tục chạy từ giờ đã chọn. Đổi giờ chỉ thay đổi ánh sáng. Cây và vật nuôi tính theo phút thực.</p><div class="jump">'+[[6,'Bình minh'],[10,'Buổi sáng'],[18,'Hoàng hôn'],[21,'Ban đêm']].map(([n,t])=>'<button onclick="setHour('+n+')">'+t+'</button>').join('')+'</div><h3>Thời tiết</h3><div class="jump">'+Object.entries(climate).map(([k,t])=>'<button data-sky="'+k+'" onclick="chooseWeather(this.dataset.sky)">'+t+'</button>').join('')+'</div><small>Thời tiết tự đổi sau vài phút. Mưa và giông tưới cả vườn. Tuyết chỉ thay đổi khung cảnh. Kéo chuột lên để nhìn trời.</small>')
+ show('Bầu trời & thời tiết','<p>Đổi giờ ngắm vườn. Đồng hồ tiếp tục chạy từ giờ đã chọn. Đổi giờ chỉ thay đổi ánh sáng. Cây và vật nuôi tính theo phút thực.</p><div class="jump">'+[[6,'Bình minh'],[10,'Buổi sáng'],[18,'Hoàng hôn'],[21,'Ban đêm']].map(([n,t])=>'<button onclick="setHour('+n+')">'+t+'</button>').join('')+'</div><h3>Thời tiết</h3><div class="jump">'+Object.entries(climate).map(([k,t])=>'<button data-sky="'+k+'" onclick="chooseWeather(this.dataset.sky)">'+t+'</button>').join('')+'</div><small>Thời tiết tự đổi sau vài phút. Mưa và giông tưới cả vườn. Khi tuyết đọng, chạm ❄ để ném bóng tuyết hoặc đắp người tuyết. Kéo chuột lên để nhìn trời.</small>')
 }
 function setHour(h){s.skyStart=Date.now()-(h<18?(h-6)*150:1800+(h-18)*50)*1000;modal.close();ui()}
 function chooseWeather(k){setClimate(k);modal.close();refresh();ui();if(wetNow())note('Mưa đã tưới cả vườn')}

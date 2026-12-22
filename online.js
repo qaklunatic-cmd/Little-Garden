@@ -181,6 +181,13 @@ async function importGarden(){
  }catch(e){problem(e)}
 }
 function acceptImport(){if(social.room&&social.imported.key!==social.key){onlineMenu();return $('cloudState').textContent='Đóng vườn đang mời bạn bè trước khi đổi vườn.'}try{useSave(social.imported.key,social.imported.doc)}catch(e){problem(e)}}
+function restoreUpdate(){
+ if(visiting||social.room||social.writing)return note('Đóng vườn mời bạn và chờ lưu xong');
+ try{
+  const body=readLocal('preUpdate'),v=decodeGarden(body);
+  if(confirm('Khôi phục trước cập nhật · Ngày '+v.day+' · '+v.cash+' xu · '+v.plots.length+' ô? Vườn hiện tại sẽ được sao lưu trên máy và tạm ngắt đồng bộ.'))useSave('',{body,rev:0})
+ }catch(e){problem(e)}
+}
 function restoreLocal(){
  if(social.room){onlineMenu();return $('cloudState').textContent='Đóng vườn đang mời bạn bè trước khi khôi phục.'}
  if(!confirm('Khôi phục vườn trước trên máy và tạm ngắt đồng bộ?'))return;
@@ -212,6 +219,7 @@ function onlineMenu(tab='friends'){
    text+='<button onclick="syncNow()">Đồng bộ ngay</button>'
   }
   text+='<h3>Mở vườn từ thiết bị khác</h3><div class="row"><input id="importKey" type="password" autocomplete="off" placeholder="Dán mã đồng bộ riêng"><button onclick="importGarden()">Kiểm tra</button></div>';
+  if(readLocal('preUpdate'))text+='<button onclick="restoreUpdate()">Khôi phục trước cập nhật</button>';
   if(readLocal('backup'))text+='<button onclick="restoreLocal()">Khôi phục bản trước trên máy</button>'
  }
  show('Hẹn nhau trong vườn',text+'</div>');$('cloudState').textContent=social.status;

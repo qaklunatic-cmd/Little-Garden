@@ -803,7 +803,7 @@ particles.setAttribute('position',new T.BufferAttribute(points,3));
 const rain=new T.Points(particles,new T.PointsMaterial({size:.055,color:0xe4f9ff,transparent:true,opacity:.78}));scene.add(rain);
 // Soft flakes share one draw call. Wrap in world space, away from the camera.
 const flakeGeo=new T.BufferGeometry();
-flakeGeo.setAttribute('position',new T.BufferAttribute(Float32Array.from({length:3600*3},()=>Math.random()),3));
+flakeGeo.setAttribute('position',new T.BufferAttribute(Float32Array.from({length:8500*3},()=>Math.random()),3));
 const snowfall=new T.Points(flakeGeo,new T.ShaderMaterial({
  uniforms:{seconds:{value:0},screenScale:{value:1}},
  transparent:true,depthWrite:false,
@@ -1378,6 +1378,7 @@ const meadow=new T.Group();scene.add(meadow);
 
 
 for(let i=0;i<18;i++)if(i!==5)(i===0?duckPond:i<6?pens3D[i].g:i===6?festive:i===15?stallGroup:i===16?houseRoot:i===17?orchardTree:ornaments[i]).rotation.y=turnAngle(i);syncFurniture();let prev=performance.now();
+const winter=makeWinter();
 function tick(now){driveVan(now);
  let idleDelta=Math.max(0,(now-prev)/1000),dt=Math.min(idleDelta,.12);prev=now;
  if(!indoors){petTick(dt,now/1000);drift(now);animateStock(now*.001)}remoteTick(dt);
@@ -1418,6 +1419,7 @@ function tick(now){driveVan(now);
  windTime.value=now*.001;
  xmasLights.forEach((l,i)=>l.scale.setScalar(.093+.023*Math.sin(now*.003+i*2.1)));
  if(CH){if(CH.restoreSeat){CH.restoreSeat();CH.restoreSeat=null}CH.mixer.update(dt);CH.updateHands?.(dt);poseSeat(CH,seatBlend,now*.001)}updateCamera(dt);
+ winter.tick(Math.min(idleDelta,1),now,moving);
  if(indoors){r.render(cabin,lens);requestAnimationFrame(tick);return}
  if(rain.visible){for(let i=1;i<points.length;i+=3){points[i]-=dt*8;if(points[i]<0)points[i]+=11}particles.attributes.position.needsUpdate=true}
  plants.forEach((p,i)=>{if(p)p.rotation.z=.032*Math.sin(now*.002+i)});
@@ -1430,6 +1432,7 @@ function tick(now){driveVan(now);
  r.render(scene,cam);requestAnimationFrame(tick)
 }
 requestAnimationFrame(tick)
+
 
 
 

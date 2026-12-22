@@ -1,4 +1,11 @@
-# Little Garden v2.0.10 · Tuyết Giáng sinh
+# Little Garden v2.1.0 · Sân chơi mùa đông
+
+## v2.1.0 · Sân chơi mùa đông
+
+- Tuyết rơi xen kẽ từng đợt nhẹ và dày. Cỏ và lối đi trắng dần, tuyết tan khi trời đổi và tan nhanh hơn khi mưa.
+- Bước chân in trên tuyết, mờ nhanh hơn khi tuyết rơi dày. Không để dấu khi nhảy, trên ruộng, cầu và mặt nước.
+- Khi tuyết đã đọng, bấm ❄ để ném bóng tuyết theo hướng đang nhìn, đắp hoặc dỡ người tuyết. Đắp lại để đổi vị trí. Đây là hiệu ứng tạm thời trong phiên chơi, không tốn xu. Người tuyết tan khi hết tuyết.
+- Chọn Tuyết rơi ở đồng hồ để chơi bất cứ lúc nào. Tuyết không tưới cây và không thay đổi thời gian sản xuất.
 
 ## v2.0.10 · Tuyết Giáng sinh
 
